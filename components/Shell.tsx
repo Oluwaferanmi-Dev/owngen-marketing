@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Plus } from "lucide-react";
 import { checkout, faqs, nav, policies, product } from "@/lib/product";
 import { MobileMenu } from "./Menu";
 export function Logo() {
@@ -30,7 +30,7 @@ export function Header() {
         </nav>
         <Link className="header-cta" href={checkout || "/pricing"}>
           {checkout ? "Buy OwnGen — " + product.price : "Get OwnGen"}
-          <ArrowUpRight size={16} />
+          {checkout ? <ArrowUpRight size={16} /> : <ArrowRight size={16} />}
         </Link>
         <MobileMenu />
       </div>
@@ -104,6 +104,20 @@ export function PricePanel() {
           The planned V1 license covers one active Windows PC. Generate locally
           without per-image credits.
         </p>
+        <ul className="included">
+          <li>
+            <Check size={15} aria-hidden="true" /> Windows installer
+          </li>
+          <li>
+            <Check size={15} aria-hidden="true" /> License key for one PC
+          </li>
+          <li>
+            <Check size={15} aria-hidden="true" /> No subscription or credits
+          </li>
+          <li>
+            <Check size={15} aria-hidden="true" /> Prompts stay on your PC
+          </li>
+        </ul>
       </div>
       <div className="price-action">
         <div>

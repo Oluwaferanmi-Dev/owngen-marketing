@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Button, FAQ, PricePanel } from "@/components/Shell";
 import { Studio } from "@/components/Studio";
+import { Compare } from "@/components/Compare";
+import { CompatCheck } from "@/components/CompatCheck";
 import { checkout, product } from "@/lib/product";
 import { pageMeta } from "@/lib/meta";
 export const metadata = pageMeta(
@@ -173,16 +175,30 @@ export default function Home() {
         </div>
       </section>
       <section className="wrap section">
-        <span className="eyebrow">Compatibility</span>
-        <h2>Check your setup.</h2>
-        <p>
-          V1 targets 64-bit Windows 10 and 11 with a supported NVIDIA GPU. The{" "}
-          {product.system.vram} VRAM target is under test. Confirmed cards and
-          drivers will be listed before sales open.
-        </p>
-        <Link className="text-link" href="/system-requirements">
-          View system requirements <ArrowRight size={15} />
-        </Link>
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">Why local</span>
+            <h2>Your GPU, not someone else’s server.</h2>
+          </div>
+        </div>
+        <Compare />
+      </section>
+      <section className="tint">
+        <div className="wrap section local-grid">
+          <div>
+            <span className="eyebrow">Compatibility</span>
+            <h2>Will it run on your PC?</h2>
+            <p>
+              V1 targets 64-bit Windows 10 and 11 with a supported NVIDIA GPU.
+              The {product.system.vram} VRAM target is under test. Confirmed
+              cards and drivers will be listed before sales open.
+            </p>
+            <Link className="text-link" href="/system-requirements">
+              Full system requirements <ArrowRight size={15} />
+            </Link>
+          </div>
+          <CompatCheck />
+        </div>
       </section>
       <section className="wrap section faq-grid">
         <div>
