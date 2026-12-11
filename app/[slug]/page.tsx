@@ -258,7 +258,7 @@ function Body({ slug }: { slug: string }) {
               ],
               [
                 "Move to another PC",
-                "Email the publisher with a purchase reference and request a verified device transfer. Each key covers one active PC.",
+                "On the old PC, choose Settings → Deactivate this PC, then activate the new PC with the same key. If the old PC is lost or broken, email the publisher with a purchase reference to free the key. Each key covers one active PC.",
               ],
             ]}
           />

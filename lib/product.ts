@@ -91,7 +91,7 @@ export const faqs = [
   ],
   [
     "Can I move my license to another PC?",
-    "Each key covers one active PC. Contact support to request a verified device transfer before activating a replacement machine.",
+    "Each key covers one active PC. To move it, open OwnGen on the old PC and choose Settings → Deactivate this PC, then activate the new PC with the same key. If the old PC is lost or broken, contact support with your purchase reference and we will free the key.",
   ],
   [
     "Does it run on Mac, Linux or mobile?",
