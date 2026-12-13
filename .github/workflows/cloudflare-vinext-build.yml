@@ -1,0 +1,176 @@
+name: Cloudflare migration build and smoke tests
+
+on:
+  push:
+    branches:
+      - cloudflare-vinext-migration
+    paths:
+      - ".github/workflows/cloudflare-vinext-build.yml"
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: owngen-cloudflare-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-smoke-test:
+    name: Build and test locally (no deployment)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: cloudflare-vinext-migration
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check vinext compatibility
+        run: npx --yes vinext check
+
+      - name: Initialize Cloudflare static-assets configuration
+        run: npx --yes vinext init --platform=cloudflare --name=owngen-marketing --cdn-cache=static-assets --data-cache=none --image-optimization=none
+
+      - name: Apply repository type and lint exclusions
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          tsconfig_path = Path("tsconfig.json")
+          tsconfig = json.loads(tsconfig_path.read_text())
+          includes = tsconfig.setdefault("include", [])
+          if ".cloudflare/types" not in includes:
+              includes.append(".cloudflare/types")
+          tsconfig_path.write_text(json.dumps(tsconfig, indent=2) + "\n")
+
+          eslint_path = Path("eslint.config.mjs")
+          eslint = eslint_path.read_text()
+          eslint = eslint.replace(
+              'import { defineConfig } from "eslint/config";',
+              'import { defineConfig, globalIgnores } from "eslint/config";'
+          )
+          eslint = eslint.replace(
+              "export default defineConfig([...next, ...ts]);",
+              'export default defineConfig([globalIgnores([".cloudflare/**", ".vinext/**", "dist/**"]), ...next, ...ts]);'
+          )
+          eslint_path.write_text(eslint)
+
+          gitignore_path = Path(".gitignore")
+          gitignore = gitignore_path.read_text() if gitignore_path.exists() else ""
+          for entry in [".cloudflare/", ".vinext/", "dist/"]:
+              if entry not in gitignore.splitlines():
+                  gitignore += entry + "\n"
+          gitignore_path.write_text(gitignore)
+          PY
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p = Path("cloudflare.config.ts")
+          if p.exists():
+              s = p.read_text()
+              s = re.sub(r'\s*compatibilityFlags\s*:\s*\[[^\]]*nodejs_compat[^\]]*\],?', '', s)
+              p.write_text(s)
+          PY
+
+      - name: Install and lock migration dependencies
+        run: npm install
+
+      - name: Verify existing Next.js checks still pass
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run build
+
+      - name: Build Cloudflare Worker locally
+        run: npm run build:vinext
+
+      - name: Smoke-test built Worker locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start:vinext -- --port 8787 > /tmp/owngen-vinext-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8787/ >/dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/owngen-vinext-server.log
+            exit 1
+          fi
+          routes=(
+            /
+            /features
+            /how-it-works
+            /system-requirements
+            /pricing
+            /download
+            /faq
+            /support
+            /report-intimate-image
+            /legal/terms
+            /legal/privacy
+            /legal/refunds
+            /legal/content-policy
+            /legal/complaints
+            /robots.txt
+            /sitemap.xml
+            /brand/owngen-logo-horizontal-on-dark.svg
+            /art/jade-after-dark.webp
+          )
+          for route in "${routes[@]}"; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$route")
+            echo "$code $route"
+            test "$code" = "200"
+          done
+          buy_code=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/buy)
+          echo "$buy_code /buy (expected redirect)"
+          test "$buy_code" = "307" -o "$buy_code" = "308"
+          robots=$(curl -fsS http://127.0.0.1:8787/robots.txt)
+          echo "$robots" | grep -qi 'disallow: /'
+
+      - name: Commit tested migration configuration to branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --name-only | grep -Eq '^(app|components|lib)/'; then
+            echo "Unexpected application source changes from vinext init; refusing to commit."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "build: add tested Cloudflare vinext configuration"
+            git push origin HEAD:cloudflare-vinext-migration
+          fi
+
+      - name: Preserve migration build output and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owngen-cloudflare-migration-test-output
+          path: |
+            cloudflare.config.ts
+            vite.config.ts
+            package.json
+            package-lock.json
+            /tmp/owngen-vinext-server.log
+          if-no-files-found: ignore
+          retention-days: 14
