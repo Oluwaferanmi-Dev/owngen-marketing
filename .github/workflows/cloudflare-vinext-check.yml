@@ -1,0 +1,57 @@
+name: Cloudflare migration compatibility
+
+on:
+  push:
+    branches:
+      - cloudflare-vinext-migration
+    paths:
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/cloudflare-vinext-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-vinext-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compatibility:
+    name: Check vinext compatibility (no deployment)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out migration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install existing dependencies
+        run: npm ci
+
+      - name: Run vinext compatibility scan
+        shell: bash
+        run: |
+          set +e
+          npx --yes vinext check 2>&1 | tee vinext-compatibility.log
+          status=${PIPESTATUS[0]}
+          echo "VINEXT_CHECK_EXIT_CODE=$status" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Preserve compatibility report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owngen-vinext-compatibility-report
+          path: vinext-compatibility.log
+          if-no-files-found: ignore
+          retention-days: 14
