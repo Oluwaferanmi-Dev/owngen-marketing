@@ -1,11 +1,19 @@
 # Public sales launch
 
-- Obtain sign-off on the public copy and concept artwork. The supplied brand kit is implemented. The studio and artwork illustrate the concept and are not desktop app screenshots or measured results.
-- Approve and publish Terms, Content Policy, Privacy, Refunds, Complaints and intimate-image reporting policies. Replace the pending-approval components before enabling checkout. Finalize update/support terms and license-data disclosures.
-- Verify the designated support/reporting mailbox and the process for receiving complaints and device-transfer requests.
-- Complete hardware, driver and model testing. Publish specific supported combinations, validated VRAM/RAM/storage minimums and approved model licensing. The 4 GB VRAM target does not confirm any individual GPU.
-- Complete Gumroad seller onboarding. Supply the genuine product URL, attach the finished Windows installer and enable native key delivery. Verify receipt/Library retrieval, initial activation, model download, local generation, offline use, one-device enforcement, transfer and purchase/refund handling.
-- Confirm owngen.io ownership, DNS access, final hosting approval and production release authorization.
-- After sign-off, update planned-feature copy to match verified behavior, replace policy placeholders, update the hardware list, configure the canonical site URL, set NEXT_PUBLIC_GUMROAD_PRODUCT_URL and OWNGEN_RELEASE_APPROVED=true, rebuild, and recheck checkout, download guidance, indexing and metadata.
+## Legal and customer-facing pages
+- Draft Terms, Content Policy, Privacy Notice, Refund Policy and Complaints process are implemented on the marketing site.
+- Support and intimate-image/safety reporting pages are implemented and linked from the legal pages.
+- These texts are operational drafts, not a legal opinion or certification. Obtain Nigerian legal review and company sign-off before treating them as final or enabling sales.
+- Verify the support inbox is monitored, establish an escalation and response process, and confirm the reporting mailbox is suitable for urgent safety reports.
+- Confirm the stated business address is the correct registered/official service address before publication.
 
-The final build brief and the latest draft agree on the one-PC entitlement, US$29.99 V1 price and Gumroad fulfillment. Earlier two-device language is superseded. The provided mint/navy brand kit takes precedence over the build brief’s temporary palette suggestion.
+## Product and commercial launch
+- Obtain sign-off on public copy and concept artwork. The supplied brand kit is implemented. Studio artwork illustrates the concept and is not desktop-app screenshots or measured results.
+- Complete hardware, driver and model testing. Publish specific supported combinations, validated VRAM/RAM/storage minimums and approved model licensing. The 4 GB VRAM target does not confirm any individual GPU.
+- Complete Gumroad product setup: genuine product URL, finished Windows installer, native key delivery and receipt/Library retrieval.
+- Verify purchase, initial activation, model download, local generation, offline use, one-device enforcement, transfer, refund and chargeback handling end-to-end.
+- Verify the live licensing service, secrets, key validation and revocation/reinstatement workflow. The marketing site alone does not prove the production licence service is deployed or correctly configured.
+- Confirm owngen.io ownership, DNS access, final hosting approval and production release authorization.
+
+## Release gate
+Do not enable checkout or set `OWNGEN_RELEASE_APPROVED=true` until legal review, support/reporting readiness, technical verification, Gumroad fulfilment and explicit company release approval are complete. After approval, rebuild and test all policy/support/reporting links, checkout, download guidance, indexing and metadata.
