@@ -24,7 +24,7 @@ jobs:
   compatibility:
     name: Check vinext compatibility (no deployment)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Check out migration branch
         uses: actions/checkout@v4
@@ -33,19 +33,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-
-      - name: Install existing dependencies
-        run: npm ci
 
       - name: Run vinext compatibility scan
         shell: bash
         run: |
-          set +e
-          npx --yes vinext check 2>&1 | tee vinext-compatibility.log
-          status=${PIPESTATUS[0]}
-          echo "VINEXT_CHECK_EXIT_CODE=$status" >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
+          set -o pipefail
+          timeout 5m npx --yes vinext check 2>&1 | tee vinext-compatibility.log
 
       - name: Preserve compatibility report
         if: always()
