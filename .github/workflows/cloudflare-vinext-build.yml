@@ -79,18 +79,18 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           ready=0
           for i in $(seq 1 45); do
-            if curl -fsS http://127.0.0.1:8787/ >/dev/null; then ready=1; break; fi
+            if curl --max-time 3 -fsS http://127.0.0.1:8787/ >/dev/null; then ready=1; break; fi
             sleep 2
           done
           if [ "$ready" -ne 1 ]; then cat /tmp/owngen-vinext-server.log; exit 1; fi
           for route in / /features /how-it-works /system-requirements /pricing /download /faq /support /report-intimate-image /legal/terms /legal/privacy /legal/refunds /legal/content-policy /legal/complaints /robots.txt /sitemap.xml /brand/owngen-logo-horizontal-on-dark.svg /art/jade-after-dark.webp; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$route")
+            code=$(curl --max-time 10 -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$route")
             echo "$code $route"
             test "$code" = "200"
           done
-          code=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/buy)
+          code=$(curl --max-time 10 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/buy)
           test "$code" = "307" -o "$code" = "308"
-          curl -fsS http://127.0.0.1:8787/robots.txt | grep -qi 'disallow: /'
+          curl --max-time 3 -fsS http://127.0.0.1:8787/robots.txt | grep -qi 'disallow: /'
       - name: Commit tested config to migration branch
         run: |
           set -euo pipefail
