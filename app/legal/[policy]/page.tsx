@@ -2,53 +2,117 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { policies, product } from "@/lib/product";
 import { pageMeta } from "@/lib/meta";
+
 type Props = { params: Promise<{ policy: string }> };
-function lookup(k: string) {
-  return policies[k as keyof typeof policies];
-}
+type Section = { title: string; paragraphs?: string[]; bullets?: string[] };
+
+const common = {
+  publisher: "OwnGen Limited",
+  address: "12 Garki Road, Abuja, Nigeria",
+  email: product.support,
+};
+
+const documents: Record<string, { updated: string; intro: string; sections: Section[] }> = {
+  terms: {
+    updated: "13 December 2026",
+    intro: "These Terms govern your access to the OwnGen website and desktop software. By downloading, installing, activating or using OwnGen, you agree to these Terms. If you do not agree, do not use the software.",
+    sections: [
+      { title: "1. Publisher and eligibility", paragraphs: ["OwnGen is published by OwnGen Limited, " + common.address + ". You must be legally able to enter a binding agreement in your location. The software is intended for users who are at least 18 years old."] },
+      { title: "2. Licence and activation", paragraphs: ["A completed purchase grants a personal, limited, non-exclusive, non-transferable licence to install and use the purchased release on one active PC, subject to the product page and applicable law. The licence is not a sale or transfer of ownership of the software.", "Initial activation requires an internet connection. The software may periodically contact the licensing service to validate the licence. Device transfers may be requested through support and are subject to verification and reasonable abuse-prevention controls. Do not share, resell, publish or sublicense your key."] },
+      { title: "3. Price, payment and delivery", paragraphs: ["The planned standard price is US$29.99 for a one-PC licence. The price, taxes (if applicable), payment terms and delivery details displayed at checkout control the transaction. Payments and key delivery are handled through the checkout provider identified on the purchase page. Do not purchase from unofficial sellers."] },
+      { title: "4. Your content and responsibility", paragraphs: ["You are responsible for the prompts, input images and other material you submit, and for reviewing outputs before using or sharing them. You must have the rights and permissions needed for your inputs and intended uses. AI outputs may be inaccurate, unexpected, similar to existing works or unsuitable for a particular purpose; do not assume an output is unique, truthful or cleared for commercial use."] },
+      { title: "5. Acceptable use", paragraphs: ["You must comply with the Content Policy and all laws that apply to you. You may not use OwnGen to exploit or endanger a person, create or distribute child sexual abuse material, create non-consensual intimate imagery, impersonate or defraud others, infringe rights, or facilitate violence or other unlawful conduct."] },
+      { title: "6. Software, models and third-party components", paragraphs: ["OwnGen, its software, branding and documentation are protected by intellectual-property laws. The software may download or use third-party models and components that are subject to separate licences and terms. Those terms govern the relevant third-party materials; you are responsible for reviewing and complying with them. We do not grant rights that belong to third parties."] },
+      { title: "7. Updates, availability and security", paragraphs: ["We may provide updates, patches, model compatibility changes or discontinue features. Some features or licensing functions may require an internet connection or third-party services and may not always be available. Keep your operating system, drivers and security software up to date, and maintain backups of your files."] },
+      { title: "8. Suspension and termination", paragraphs: ["We may suspend or revoke a licence where reasonably necessary to address fraud, chargebacks, unauthorised key sharing, security risks or material breach of these Terms. Where practical, we will provide a reason and an opportunity to resolve an issue. A mistaken suspension can be raised with support. Termination does not remove rights or remedies that cannot lawfully be excluded."] },
+      { title: "9. Disclaimers and liability", paragraphs: ["To the extent permitted by law, the software is provided on an as-available basis and we do not promise uninterrupted operation, error-free output, compatibility with every PC or that generated content will meet your requirements. Nothing in these Terms excludes a statutory consumer right or liability that cannot legally be excluded. Subject to that, OwnGen Limited is not liable for indirect or consequential loss, loss of profits, data or business opportunity arising from use of the software."] },
+      { title: "10. Governing law and changes", paragraphs: ["These Terms are governed by the laws of the Federal Republic of Nigeria, subject to mandatory consumer protections that apply where you live. Disputes are subject to the jurisdiction of competent Nigerian courts, without limiting any mandatory rights. We may update these Terms by publishing a revised version with a new effective date. Material changes will be communicated where reasonably practicable."] },
+      { title: "11. Contact", paragraphs: ["Questions or complaints about these Terms: " + common.email + "."] },
+    ],
+  },
+  privacy: {
+    updated: "13 December 2026",
+    intro: "This notice explains how OwnGen Limited handles personal information in connection with the OwnGen website, desktop application, licence activation and customer support. It is intended to be read with the Nigeria Data Protection Act 2023 and applicable Nigeria Data Protection Commission requirements.",
+    sections: [
+      { title: "1. Who is responsible", paragraphs: ["Data controller: OwnGen Limited, " + common.address + ". Privacy contact: " + common.email + "."] },
+      { title: "2. Information we may process", bullets: ["Purchase and entitlement information supplied through the checkout provider, such as an order or receipt reference, product purchased and licence status. Payment card and bank details are handled by the checkout provider; OwnGen does not ask you to email payment credentials.", "Licence information, such as a licence key or token, activation status, a pseudonymous device identifier and information needed to validate a one-PC entitlement, prevent key abuse and process a requested device transfer.", "Support and complaint information you choose to send, including your email address, message, attachments and correspondence history.", "Basic technical and security information generated when you visit the website or use online licensing endpoints, such as request metadata, timestamps and diagnostic information, to the extent collected by the relevant hosting or service providers. The precise fields depend on the service configuration."] },
+      { title: "3. Prompts, images and local processing", paragraphs: ["OwnGen is designed to run image generation on your own computer. Prompts, input images and generated images are processed and saved locally by the desktop application as part of normal generation. Do not send prompts or images to support unless they are necessary to explain an issue. Licensing requests are separate from image generation. This notice does not claim that every optional feature or future release has identical data flows; consult in-app notices and release documentation for any feature that changes processing."] },
+      { title: "4. Purposes and lawful bases", paragraphs: ["We use information to provide the purchased licence and software, verify purchases and activations, manage device transfers, provide support, secure our systems, prevent fraud and comply with legal obligations. Depending on the activity, the lawful basis may be performance of a contract, compliance with a legal obligation, legitimate interests balanced against your rights, or consent where consent is required. We will not treat consent as the basis where another lawful basis applies."] },
+      { title: "5. Service providers and international transfers", paragraphs: ["We may share relevant information with service providers that help operate the website, checkout and payment, licence validation, email and customer support, and with professional advisers or public authorities where legally required. The checkout provider processes payment and purchase information under its own privacy notice. Some providers may process information outside Nigeria. Where a cross-border transfer occurs, we will use a transfer mechanism and safeguards required by applicable data-protection law. We do not sell personal information."] },
+      { title: "6. Retention", paragraphs: ["We keep personal information only for as long as reasonably necessary for the purposes described above, including the duration of the licence, support and dispute handling, security and fraud prevention, and applicable accounting or legal recordkeeping requirements. Retention periods depend on the type of record and legal obligations. You may ask us for more information about the retention period applicable to your information."] },
+      { title: "7. Security", paragraphs: ["We use reasonable technical and organisational measures intended to protect information against unauthorised access, loss, alteration or disclosure. No internet transmission or storage system can be guaranteed completely secure. Please do not send passwords, full payment-card details or one-time codes to support."] },
+      { title: "8. Your rights", paragraphs: ["Subject to applicable law and its conditions, you may request access to your personal data, correction, erasure, restriction or objection to processing, withdraw consent where processing is based on consent, and exercise applicable data-portability rights. You may also complain to the Nigeria Data Protection Commission. Contact " + common.email + " to make a request. We may need to verify your identity and will respond within the time required by law."] },
+      { title: "9. Children", paragraphs: ["OwnGen is not designed for children and is intended for adults. We do not knowingly seek to collect children's personal information. If you believe a child has provided personal information to us, contact support so we can assess and take appropriate action."] },
+      { title: "10. Changes and contact", paragraphs: ["We may update this notice when our practices or legal requirements change. The updated date appears above. Privacy requests and questions: " + common.email + "."] },
+    ],
+  },
+  refunds: {
+    updated: "13 December 2026",
+    intro: "This policy explains how to ask for help with an OwnGen purchase. Refund requests are reviewed individually through Gumroad. This policy does not remove any consumer rights that apply by law.",
+    sections: [
+      { title: "1. Where to submit a request", paragraphs: ["Submit your refund request through the Gumroad purchase receipt or Gumroad account/library for the transaction. If you cannot access the purchase page, email " + common.email + " with the order or receipt reference and a brief explanation. Do not send full card numbers or banking passwords."] },
+      { title: "2. Case-by-case review", paragraphs: ["Each request is assessed on its circumstances, including duplicate or mistaken purchases, non-delivery, activation or compatibility problems, and whether reasonable troubleshooting can resolve the issue. We may ask for information reasonably needed to locate the transaction or investigate the problem. A request is not automatically approved merely because it has been submitted, and this policy does not promise a particular outcome."] },
+      { title: "3. Statutory rights", paragraphs: ["Nothing in this policy limits mandatory rights or remedies available under applicable consumer-protection law, including rights relating to misleading representations, defective or non-conforming digital products, or other circumstances where a refund or remedy is legally required. Where this policy conflicts with a mandatory legal right, the law prevails."] },
+      { title: "4. Chargebacks and access", paragraphs: ["If a payment is disputed or reversed, the licence may be temporarily suspended while the transaction is reviewed. If a dispute is resolved in your favour and the purchase remains valid, contact support with the outcome so access can be reviewed. We will not treat a payment reversal as proof of misconduct without considering the available transaction information."] },
+      { title: "5. Contact", paragraphs: ["Gumroad is the purchase channel for refund requests. For help locating the correct transaction or resolving an issue, contact " + common.email + "."] },
+    ],
+  },
+  "content-policy": {
+    updated: "13 December 2026",
+    intro: "OwnGen is a creative tool. You are responsible for how you use it and for ensuring that your prompts, input material and generated outputs comply with this policy and applicable law.",
+    sections: [
+      { title: "1. Prohibited content and conduct", bullets: ["Any sexual or exploitative content involving a minor, including fictional depictions; never upload, generate, possess or distribute child sexual abuse material.", "Non-consensual intimate imagery, sexual deepfakes, or sexual content depicting an identifiable person without their freely given permission.", "Threats, targeted harassment, stalking, doxxing, or content intended to intimidate or endanger a real person.", "Fraud, scams, impersonation, identity theft, deceptive evidence, or content intended to facilitate unlawful activity.", "Content that infringes copyright, trademarks, privacy, publicity or other rights, where you do not have the necessary permission or legal basis.", "Content that promotes or facilitates violence, exploitation, trafficking, or other serious unlawful harm."] },
+      { title: "2. Consent, rights and accuracy", paragraphs: ["Obtain permission before using another person's likeness, private material or protected work where required. Do not present synthetic images as authentic documentary evidence or use them to mislead people. You are responsible for checking outputs and for complying with laws and platform rules before publishing or commercialising them."] },
+      { title: "3. Reporting and enforcement", paragraphs: ["Report suspected policy violations, non-consensual intimate imagery or child-safety concerns through our reporting page at /report-intimate-image or by emailing " + common.email + ". Include the relevant URL or file context, a description of the concern and a safe way to contact you. Do not attach illegal sexual imagery involving minors. We may preserve relevant information, restrict access, disable a licence or refer matters to competent authorities where appropriate and lawful."] },
+      { title: "4. Limits of moderation", paragraphs: ["OwnGen is primarily a locally run desktop tool. We may not see or review content created or stored only on your device. This policy does not mean every generated output is monitored. We will review reports and information brought to our attention and take action within our control."] },
+      { title: "5. Contact", paragraphs: ["Policy questions and reports: " + common.email + "."] },
+    ],
+  },
+  complaints: {
+    updated: "13 December 2026",
+    intro: "We want to hear about problems with OwnGen, purchases, licensing, privacy or support. This page explains how to raise a complaint with OwnGen Limited.",
+    sections: [
+      { title: "1. How to complain", paragraphs: ["Email " + common.email + " with the subject “OwnGen complaint”. Include a clear description of the issue, relevant dates, your preferred outcome and any order or support reference. Please do not include passwords, one-time codes or full payment-card details."] },
+      { title: "2. What happens next", paragraphs: ["We will acknowledge complaints within a reasonable period, review the information and may ask for clarification. We aim to provide a clear response and explain any next steps. Complex matters may take longer; we will let you know if more time is needed."] },
+      { title: "3. Privacy complaints", paragraphs: ["If your complaint concerns personal data, identify the information and processing you are concerned about and the action you are requesting. You may also lodge a complaint with the Nigeria Data Protection Commission where permitted by law."] },
+      { title: "4. Consumer complaints", paragraphs: ["This internal process does not prevent you from exercising statutory consumer rights or contacting a competent consumer-protection authority."] },
+      { title: "5. Publisher details", paragraphs: [common.publisher + ", " + common.address + ". Email: " + common.email + "."] },
+    ],
+  },
+};
+
 export const dynamicParams = false;
 export function generateStaticParams() {
   return Object.keys(policies).map((policy) => ({ policy }));
 }
 export async function generateMetadata({ params }: Props) {
   const { policy } = await params;
-  const p = lookup(policy);
+  const p = policies[policy as keyof typeof policies];
   return p ? pageMeta(p[0], p[1], "/legal/" + policy) : {};
 }
 export default async function Policy({ params }: Props) {
   const { policy } = await params;
-  const p = lookup(policy);
-  if (!p) notFound();
+  const meta = policies[policy as keyof typeof policies];
+  const doc = documents[policy];
+  if (!meta || !doc) notFound();
   return (
     <div className="wrap inner">
       <div className="intro">
-        <span className="eyebrow">
-          <i />
-          Policy pending approval
-        </span>
-        <h1>{p[0]}</h1>
-        <p>{p[1]}</p>
+        <span className="eyebrow"><i /> OwnGen Limited · Effective {doc.updated}</span>
+        <h1>{meta[0]}</h1>
+        <p>{doc.intro}</p>
       </div>
       <div className="reading">
-        <h2>Publication status</h2>
-        <p>
-          The publisher is reviewing this policy. The approved text will appear
-          here before sales open.
-        </p>
-        <h2>Contact the publisher</h2>
-        <p>
-          {policy === "refunds"
-            ? "For a purchase question, include your Gumroad receipt reference."
-            : policy === "complaints"
-              ? "Briefly describe your concern and include a reference if you have one."
-              : "Send questions about this policy to the OwnGen support address."}
-        </p>
-        <a className="mail" href={"mailto:" + product.support}>
-          {product.support}
-        </a>
+        {doc.sections.map((section) => (
+          <section key={section.title}>
+            <h2>{section.title}</h2>
+            {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {section.bullets && <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul>}
+          </section>
+        ))}
         <div className="related">
           <Link href="/support">Support →</Link>
-          <Link href="/report-intimate-image">Report an intimate image →</Link>
+          <Link href="/report-intimate-image">Report a safety concern →</Link>
         </div>
       </div>
     </div>

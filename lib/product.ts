@@ -103,7 +103,7 @@ export const faqs = [
   ],
   [
     "How do refunds and support work?",
-    "Contact the publisher with your Gumroad receipt reference and a short description. Refund and support terms are awaiting approval and will be available before sales open.",
+    "Use the published Refund Policy for case-by-case Gumroad refund requests. Contact support with your Gumroad receipt reference if you need help.",
   ],
 ];
 export const stages = [
