@@ -4,7 +4,7 @@ import { policies, product } from "@/lib/product";
 import { pageMeta } from "@/lib/meta";
 
 type Props = { params: Promise<{ policy: string }> };
-type Section = { title: string; paragraphs: string[]; bullets?: string[] };
+type Section = { title: string; paragraphs?: string[]; bullets?: string[] };
 
 const common = {
   publisher: "OwnGen Limited",
