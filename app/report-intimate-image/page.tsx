@@ -26,7 +26,7 @@ export default function ReportPage() {
           <li>If someone is in immediate danger, contact local emergency services or law enforcement.</li>
         </ul>
         <h2>What we do</h2>
-        <p>We assess reports within the scope of services we operate, may request clarification, and may restrict access, disable a licence, preserve relevant records or refer matters to competent authorities where appropriate and lawful. OwnGen is primarily a locally run desktop application, so we may not have access to images or prompts stored only on a user's device.</p>
+        <p>We assess reports within the scope of services we operate, may request clarification, and may restrict access, disable a licence, preserve relevant records or refer matters to competent authorities where appropriate and lawful. OwnGen is primarily a locally run desktop application, so we may not have access to images or prompts stored only on a user&apos;s device.</p>
         <p>We will handle reporter information in line with our <Link href="/legal/privacy">Privacy Notice</Link>. For other product questions, visit <Link href="/support">Support</Link>.</p>
         <p>Publisher: OwnGen Limited, 12 Garki Road, Abuja, Nigeria.</p>
       </div>
