@@ -1,0 +1,120 @@
+name: Cloudflare migration build and smoke tests
+
+on:
+  push:
+    branches:
+      - cloudflare-vinext-migration
+    paths:
+      - ".github/workflows/cloudflare-vinext-build.yml"
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: owngen-cloudflare-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-smoke-test:
+    name: Build and test locally (no deployment)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cloudflare-vinext-migration
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check compatibility
+        run: npx --yes vinext check
+      - name: Initialize Cloudflare static-assets config
+        run: timeout 8m env CI=1 npm_config_yes=true npx --yes vinext init --platform=cloudflare --name=owngen-marketing --cdn-cache=static-assets --data-cache=none --image-optimization=none
+      - name: Configure generated types and lint ignores
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          p=Path("tsconfig.json")
+          d=json.loads(p.read_text())
+          d.setdefault("include", [])
+          if ".cloudflare/types" not in d["include"]: d["include"].append(".cloudflare/types")
+          p.write_text(json.dumps(d, indent=2)+"\n")
+          p=Path("eslint.config.mjs")
+          s=p.read_text().replace('import { defineConfig } from "eslint/config";','import { defineConfig, globalIgnores } from "eslint/config";')
+          s=s.replace("export default defineConfig([...next, ...ts]);",'export default defineConfig([globalIgnores([".cloudflare/**", ".vinext/**", "dist/**"]), ...next, ...ts]);')
+          p.write_text(s)
+          p=Path(".gitignore")
+          s=p.read_text() if p.exists() else ""
+          for v in [".cloudflare/", ".vinext/", "dist/"]:
+            if v not in s.splitlines(): s += v+"\n"
+          p.write_text(s)
+          p=Path("cloudflare.config.ts")
+          if p.exists():
+            s=re.sub(r'\s*compatibilityFlags\s*:\s*\[[^\]]*nodejs_compat[^\]]*\],?', '', p.read_text())
+            p.write_text(s)
+          PY
+      - name: Install dependencies and update lockfile
+        run: npm install
+      - name: Preserve current Next.js checks
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run build
+      - name: Build Cloudflare Worker locally
+        run: npm run build:vinext
+      - name: Smoke-test local Worker routes and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start:vinext -- --port 8787 > /tmp/owngen-vinext-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8787/ >/dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then cat /tmp/owngen-vinext-server.log; exit 1; fi
+          for route in / /features /how-it-works /system-requirements /pricing /download /faq /support /report-intimate-image /legal/terms /legal/privacy /legal/refunds /legal/content-policy /legal/complaints /robots.txt /sitemap.xml /brand/owngen-logo-horizontal-on-dark.svg /art/jade-after-dark.webp; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$route")
+            echo "$code $route"
+            test "$code" = "200"
+          done
+          code=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/buy)
+          test "$code" = "307" -o "$code" = "308"
+          curl -fsS http://127.0.0.1:8787/robots.txt | grep -qi 'disallow: /'
+      - name: Commit tested config to migration branch
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --name-only | grep -Eq '^(app|components|lib)/'; then
+            echo "Refusing to commit unexpected app source changes."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "build: add tested Cloudflare vinext configuration"
+            git push origin HEAD:cloudflare-vinext-migration
+          fi
+      - name: Upload generated config and runtime logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owngen-cloudflare-migration-test-output
+          path: |
+            cloudflare.config.ts
+            vite.config.ts
+            package.json
+            package-lock.json
+            /tmp/owngen-vinext-server.log
+          if-no-files-found: ignore
+          retention-days: 14
