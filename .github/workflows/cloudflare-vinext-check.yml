@@ -106,7 +106,7 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
           for attempt in $(seq 1 45); do
-            if curl -fsS http://127.0.0.1:8787/ >/dev/null; then ready=1; break; fi
+            if curl --max-time 3 -fsS http://127.0.0.1:8787/ >/dev/null; then ready=1; break; fi
             sleep 2
           done
           if [ "$ready" -ne 1 ]; then
@@ -134,14 +134,14 @@ jobs:
             /art/jade-after-dark.webp
           )
           for route in "${routes[@]}"; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$route")
+            code=$(curl --max-time 10 -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$route")
             echo "$code $route"
             test "$code" = "200"
           done
-          buy_code=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/buy)
+          buy_code=$(curl --max-time 10 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/buy)
           echo "$buy_code /buy (expected redirect)"
           test "$buy_code" = "307" -o "$buy_code" = "308"
-          robots=$(curl -fsS http://127.0.0.1:8787/robots.txt)
+          robots=$(curl --max-time 3 -fsS http://127.0.0.1:8787/robots.txt)
           echo "$robots" | grep -qi 'disallow: /'
 
       - name: Commit tested migration configuration to branch
