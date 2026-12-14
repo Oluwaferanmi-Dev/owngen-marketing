@@ -101,11 +101,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run start:vinext -- --port 8787 > /tmp/owngen-vinext-server.log 2>&1 &
+          npx vite preview --host 127.0.0.1 --port 8787 --strictPort > /tmp/owngen-vinext-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
-          for attempt in $(seq 1 45); do
+          for attempt in $(seq 1 90); do
             if curl --max-time 3 -fsS http://127.0.0.1:8787/ >/dev/null; then ready=1; break; fi
             sleep 2
           done
