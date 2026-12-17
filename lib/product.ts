@@ -91,7 +91,7 @@ export const faqs = [
   ],
   [
     "Can I move my license to another PC?",
-    "Each key covers one active PC. To move it, open OwnGen on the old PC and choose Settings → Deactivate this PC, then activate the new PC with the same key. If the old PC is lost or broken, contact support with your purchase reference and we will free the key.",
+    "Each key covers one active PC. Contact support to request a verified device transfer before activating a replacement machine.",
   ],
   [
     "Does it run on Mac, Linux or mobile?",
@@ -103,7 +103,7 @@ export const faqs = [
   ],
   [
     "How do refunds and support work?",
-    "Within 14 days of buying you can have a refund for any reason, and for up to 30 days if OwnGen will not run on a PC that meets the stated requirements and we cannot fix it. Contact the publisher with your Gumroad receipt reference. See the refund policy for details.",
+    "Use the published Refund Policy for case-by-case Gumroad refund requests. Contact support with your Gumroad receipt reference if you need help.",
   ],
 ];
 export const stages = [

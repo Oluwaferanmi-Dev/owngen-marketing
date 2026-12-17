@@ -3,6 +3,48 @@ import { notFound } from "next/navigation";
 import { Button, FAQ, PricePanel } from "@/components/Shell";
 import { checkout, product, stages } from "@/lib/product";
 import { pageMeta } from "@/lib/meta";
+import { CompatCheck } from "@/components/CompatCheck";
+import {
+  BadgeCheck,
+  Gauge,
+  HardDriveDownload,
+  KeyRound,
+  Palette,
+  WifiOff,
+  type LucideIcon,
+} from "lucide-react";
+const features: [LucideIcon, string, string][] = [
+  [
+    BadgeCheck,
+    "A guided first run",
+    "The Windows installer is planned to include the runtime and check your GPU, memory and disk space. First run will include age confirmation and terms acknowledgement.",
+  ],
+  [
+    HardDriveDownload,
+    "Models for your hardware",
+    "Download an approved model inside the app. Two performance tiers are planned. Final model choices and hardware pairings depend on testing and licensing.",
+  ],
+  [
+    Palette,
+    "Prompts and style presets",
+    "Describe a still image in your own words, then choose from up to eight planned style presets. A basic prompt filter is planned.",
+  ],
+  [
+    Gauge,
+    "Watch, review and save",
+    "Follow generation progress, preview the result, save it locally and browse recent generations.",
+  ],
+  [
+    KeyRound,
+    "One-device activation",
+    "Activate one compatible PC with your Gumroad key. Move to a new PC through a verified transfer with support.",
+  ],
+  [
+    WifiOff,
+    "Offline after setup",
+    "After activation and the initial model download, generation is designed to work offline, with occasional license checks when you reconnect.",
+  ],
+];
 const pages: Record<string, [string, string, string]> = {
   features: [
     "Features",
@@ -87,6 +129,8 @@ function Requirements() {
   const sys = product.system;
   return (
     <>
+      <h2>Quick check</h2>
+      <CompatCheck />
       <h2>Minimum targets</h2>
       <dl className="specs">
         {[
@@ -134,31 +178,16 @@ function Body({ slug }: { slug: string }) {
     case "features":
       return (
         <>
-          <span className="eyebrow">{product.featuresStatus}</span>
-          <Rows
-            items={[
-              [
-                "A guided first run",
-                "The Windows installer is planned to include the runtime and check your GPU, memory and disk space. First run will include age confirmation and terms acknowledgement.",
-              ],
-              [
-                "Models for your hardware",
-                "Download an approved model inside the app. Two performance tiers are planned. Final model choices and hardware pairings depend on testing and licensing.",
-              ],
-              [
-                "Prompts and style presets",
-                "Describe a still image in your own words, then choose from up to eight planned style presets. A basic prompt filter is planned.",
-              ],
-              [
-                "Watch, review and save",
-                "Follow generation progress, preview the result, save it locally and browse recent generations.",
-              ],
-              [
-                "One-device activation",
-                "Activate one compatible PC with your Gumroad key. After activation and the initial model download, generation is designed to work offline.",
-              ],
-            ]}
-          />
+          <div className="feature-grid">
+            {features.map(([Icon, t, body]) => (
+              <article className="value-card" key={t}>
+                <Icon aria-hidden="true" />
+                <span className="pill">{product.featuresStatus}</span>
+                <h2>{t}</h2>
+                <p>{body}</p>
+              </article>
+            ))}
+          </div>
           <Button href="/system-requirements">Check your PC</Button>
         </>
       );
