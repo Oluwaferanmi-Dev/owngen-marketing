@@ -17,3 +17,10 @@
 
 ## Release gate
 Do not enable checkout or set `OWNGEN_RELEASE_APPROVED=true` until legal review, support/reporting readiness, technical verification, Gumroad fulfilment and explicit company release approval are complete. After approval, rebuild and test all policy/support/reporting links, checkout, download guidance, indexing and metadata.
+
+
+## Status, 17 December 2026
+- **Policies**: Terms, Privacy, Refunds (14-day), Content Policy and Complaints are written and published on the site. They still need a lawyer's review and the publisher's sign-off before sales open. Set the same refund policy on the Gumroad product.
+- **Requirements and features copy** now match the app: 4 GB video memory for pictures, 16 GB RAM recommended, video needs 6 GB + 12 GB RAM, Picture to video (beta) needs 8 GB + 24 GB RAM. Tested hardware is listed honestly (two laptop cards). The "planned" wording elsewhere stays until hardware testing confirms behaviour.
+- **Gumroad**: the product, licence keys and the live licence service were verified with a real key. Still to do: attach the installer, set the refund policy, confirm the receipt/Library flow.
+- **Still open**: owngen.io ownership/DNS and hosting; hardware and model testing on real GPUs; the support mailbox process; code-signing certificate (costs money).

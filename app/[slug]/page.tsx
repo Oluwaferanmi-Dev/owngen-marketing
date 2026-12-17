@@ -27,7 +27,7 @@ const features: [LucideIcon, string, string][] = [
   [
     Palette,
     "Prompts and style presets",
-    "Describe a still image in your own words, then choose from up to eight planned style presets. A basic prompt filter is planned.",
+    "Describe a picture in your own words, choose optional style presets, start from a picture of your own, or enlarge a finished picture 4×. On a stronger PC you can also make short video clips (optional download, video has had less testing). A content filter checks each picture on your PC before it is saved.",
   ],
   [
     Gauge,
@@ -37,7 +37,7 @@ const features: [LucideIcon, string, string][] = [
   [
     KeyRound,
     "One-device activation",
-    "Activate one compatible PC with your Gumroad key. Move to a new PC through a verified transfer with support.",
+    "Activate one compatible PC with your Gumroad key. To move to a new PC, choose Deactivate this PC in OwnGen settings and activate the new one; if the old PC is gone, support can free the key.",
   ],
   [
     WifiOff,
@@ -148,9 +148,7 @@ function Requirements() {
       </dl>
       <h2>Confirmed tested hardware</h2>
       <p>
-        The compatibility list is pending. GTX and RTX are both NVIDIA graphics
-        families. Support depends on the exact card, driver, model and available
-        memory.
+        Tested so far: a GeForce RTX 3050 Laptop (4 GB; an earlier version, pictures only) and a GeForce RTX 4060 Laptop (8 GB; version 0.7.0). Other NVIDIA cards from the GTX 900 series up pass the app’s checks but have not been tested. Support depends on the exact card, driver, model and available memory. For video, OwnGen needs 6 GB of video memory and 12 GB of RAM; Picture to video (beta) needs 8 GB and 24 GB.
       </p>
       <h2>Find your PC’s specifications</h2>
       <Rows

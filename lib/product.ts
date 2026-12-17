@@ -6,7 +6,7 @@ export const product = {
     os: "Windows 10 or 11 · 64-bit",
     gpu: "Supported NVIDIA GPU",
     vram: "4 GB",
-    ram: "8 GB",
+    ram: "16 GB",
     disk: "20 GB",
   },
   logo: "/brand/owngen-logo-horizontal-on-dark.svg",
@@ -72,7 +72,7 @@ export const faqs = [
   ],
   [
     "Which PCs can run OwnGen?",
-    "V1 targets 64-bit Windows 10 and 11 PCs with a supported NVIDIA GPU. GTX and RTX cards are being considered. We’ll publish specific tested cards and drivers before sales open.",
+    "64-bit Windows 10 or 11 with an NVIDIA graphics card (GTX 900 series or newer) and a current NVIDIA driver (version 527.41 or newer). OwnGen checks this on first run and tells you if your PC is not supported. So far it has been tested on two cards, a GeForce RTX 3050 Laptop (4 GB) and an RTX 4060 Laptop (8 GB); other cards pass the checks but have not been tested, and we will publish tested cards as testing continues.",
   ],
   [
     "Do I pay for each image?",
@@ -85,9 +85,12 @@ export const faqs = [
     "The desktop app is designed to process prompts on your GPU and save images on your PC. Activation and license rechecks send a key or token and a pseudonymous device identifier to the licensing service.",
   ],
   [
-    "Is a 4 GB graphics card enough?",
-    product.system.vram +
-      " of dedicated VRAM is a testing target. The exact GPU, driver and model matter. Confirmed hardware will be listed on the system requirements page.",
+    "Is a 4 GB graphics card enough for pictures?",
+    "OwnGen’s checks accept " + product.system.vram + " of dedicated video memory for pictures, using smaller image sizes on cards with under 6 GB, and a tester has run picture generation on a 4 GB RTX 3050 Laptop. The exact card, driver and PC still matter, and your own PC may differ.",
+  ],
+  [
+    "Can OwnGen make video?",
+    "Yes, as an optional download. Making a short clip from a prompt needs a graphics card with 6 GB of memory and 12 GB of RAM, and the clips are currently modest in quality. Picture to video, which animates a picture you choose, is a beta that needs 8 GB of graphics memory and 24 GB of RAM. OwnGen tells you when your PC is below these. Video has had far less testing than pictures, and quality varies.",
   ],
   [
     "Can I move my license to another PC?",
@@ -129,6 +132,6 @@ export const stages = [
   ],
   [
     "Create locally",
-    "Write a prompt, choose a style and save a still image on your PC. After setup, generation is designed to work offline.",
+    "Write a prompt, choose a style, optionally start from a picture of your own, and save the result on your PC. After setup, generation works offline.",
   ],
 ];

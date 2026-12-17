@@ -53,7 +53,7 @@ export default function Home() {
               </em>
             </h1>
             <p>
-              Turn a prompt into a still image with your own NVIDIA GPU. OwnGen
+              Turn a prompt into a picture, or on a stronger PC a short video clip, with your own NVIDIA GPU. OwnGen
               is designed for Windows, with your ideas and artwork kept on your
               machine.
             </p>
@@ -113,7 +113,7 @@ export default function Home() {
             [
               SlidersHorizontal,
               "Find your style",
-              "Explore planned presets and choose a look for your image.",
+              "Choose a look for your image from optional style presets.",
             ],
             [
               FolderDown,
