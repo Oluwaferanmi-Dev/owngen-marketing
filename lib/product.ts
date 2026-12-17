@@ -103,7 +103,7 @@ export const faqs = [
   ],
   [
     "How do refunds and support work?",
-    "Contact the publisher with your Gumroad receipt reference and a short description. Refund and support terms are awaiting approval and will be available before sales open.",
+    "Within 14 days of buying you can have a refund for any reason, and for up to 30 days if OwnGen will not run on a PC that meets the stated requirements and we cannot fix it. Contact the publisher with your Gumroad receipt reference. See the refund policy for details.",
   ],
 ];
 export const stages = [
