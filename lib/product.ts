@@ -90,7 +90,7 @@ export const faqs = [
   ],
   [
     "Can OwnGen make video?",
-    "Yes, as an optional download. Making a short clip from a prompt needs a graphics card with 6 GB of memory and 16 GB of RAM, and the clips are currently modest in quality. Picture to video, which animates a picture you choose, is a beta that needs 8 GB of graphics memory and 24 GB of RAM. OwnGen tells you when your PC is below these. Video has had far less testing than pictures, and quality varies.",
+    "Yes, as an optional download. Making a short clip from a prompt works from a 4 GB graphics card and 16 GB of RAM, but works best with 6 GB or more, and the clips are currently modest in quality. Picture to video, which animates a picture you choose, is a beta that works best with 8 GB of graphics memory and needs 24 GB of RAM; so do the higher quality and the with-sound options. On a smaller card OwnGen shows a warning and lets you try, but expect it to be slow, the results to be poor, or the attempt to fail. Video has had far less testing than pictures, and quality varies.",
   ],
   [
     "Can I move my license to another PC?",

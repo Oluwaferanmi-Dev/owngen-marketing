@@ -148,7 +148,7 @@ function Requirements() {
       </dl>
       <h2>Confirmed tested hardware</h2>
       <p>
-        Tested so far: a GeForce RTX 3050 Laptop (4 GB; an earlier version, pictures only) and a GeForce RTX 4060 Laptop (8 GB; version 0.7.0). Other NVIDIA cards from the GTX 900 series up pass the app’s checks but have not been tested. Support depends on the exact card, driver, model and available memory. For video, OwnGen needs 6 GB of video memory and 16 GB of RAM; Picture to video (beta) needs 8 GB and 24 GB.
+        Tested so far: a GeForce RTX 3050 Laptop (4 GB; an earlier version, pictures only) and a GeForce RTX 4060 Laptop (8 GB; version 0.7.0). Other NVIDIA cards from the GTX 900 series up pass the app’s checks but have not been tested. Support depends on the exact card, driver, model and available memory. Video works from a 4 GB card with 16 GB of RAM, with a warning, and works best with 6 GB or more; Picture to video (beta) works best with 8 GB and needs 24 GB of RAM.
       </p>
       <h2>Find your PC’s specifications</h2>
       <Rows
