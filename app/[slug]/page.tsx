@@ -27,7 +27,7 @@ const features: [LucideIcon, string, string][] = [
   [
     Palette,
     "Prompts and style presets",
-    "Describe a picture in your own words, choose optional style presets, start from a picture of your own, or enlarge a finished picture 4×. On a stronger PC you can also make short video clips (optional download, video has had less testing). A content filter checks each picture on your PC before it is saved.",
+    "Describe a picture in your own words, choose optional style presets, start from a picture of your own, or upscale a finished picture 4×. On a stronger PC you can also make short video clips (optional download, video has had less testing). A content filter checks each picture on your PC before it is saved.",
   ],
   [
     Gauge,
@@ -148,7 +148,7 @@ function Requirements() {
       </dl>
       <h2>Confirmed tested hardware</h2>
       <p>
-        Tested so far: a GeForce RTX 3050 Laptop (4 GB; an earlier version, pictures only) and a GeForce RTX 4060 Laptop (8 GB; version 0.7.0). Other NVIDIA cards from the GTX 900 series up pass the app’s checks but have not been tested. Support depends on the exact card, driver, model and available memory. For video, OwnGen needs 6 GB of video memory and 12 GB of RAM; Picture to video (beta) needs 8 GB and 24 GB.
+        Tested so far: a GeForce RTX 3050 Laptop (4 GB; an earlier version, pictures only) and a GeForce RTX 4060 Laptop (8 GB; version 0.7.0). Other NVIDIA cards from the GTX 900 series up pass the app’s checks but have not been tested. Support depends on the exact card, driver, model and available memory. For video, OwnGen needs 6 GB of video memory and 16 GB of RAM; Picture to video (beta) needs 8 GB and 24 GB.
       </p>
       <h2>Find your PC’s specifications</h2>
       <Rows
