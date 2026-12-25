@@ -1,11 +1,11 @@
 "use client";
-import Image from "next/image";
 import {
   useEffect,
   useReducer,
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
 } from "react";
 import {
   Aperture,
@@ -16,11 +16,13 @@ import {
   Play,
   ScanLine,
 } from "lucide-react";
+import { artFallback, artSizes, artSrcSet, artThumb } from "@/lib/art";
 
 const samples = [
   {
     title: "Jade after dark",
     img: "jade-after-dark",
+    widths: [480, 750, 960, 1280],
     prompt: "A crystal mountain beneath a ribbon of northern light.",
     style: "Cinematic",
     alt: "Mint aurora over a jade crystal mountain reflected in a dark fjord",
@@ -28,6 +30,7 @@ const samples = [
   {
     title: "Sun room",
     img: "sun-room",
+    widths: [480, 750, 880],
     prompt: "An ochre archway catches the last light of the desert.",
     style: "Architectural",
     alt: "Sunlight crossing sculptural ochre archways in the desert",
@@ -35,32 +38,49 @@ const samples = [
   {
     title: "Velvet iris",
     img: "velvet-iris",
+    widths: [480, 750, 880],
     prompt: "A velvet iris in bloom, photographed against midnight blue.",
     style: "Macro",
     alt: "Detailed mauve iris petals against a dark studio background",
   },
 ];
 
-const TYPE_MS = 30;
+const CHARS = 2; // Letters typed per update.
+const TYPE_MS = 60;
 const GEN_MS = 2800;
 const HOLD_MS = 4200;
 const STEPS = 25;
 
-function timing(i: number) {
-  const typeEnd = samples[i].prompt.length * TYPE_MS + 350;
-  const genEnd = typeEnd + GEN_MS;
-  return { typeEnd, genEnd, total: genEnd + HOLD_MS };
-}
+type State = {
+  idx: number;
+  phase: "typing" | "generating" | "done";
+  // Letters typed, or the generation step.
+  n: number;
+};
+type Action = { type: "next" } | { type: "go"; idx: number };
 
-type State = { idx: number; t: number };
-type Action = { type: "tick"; dt: number } | { type: "go"; idx: number };
+// Start on a finished picture, so the first thing people see is the artwork.
+const start: State = { idx: 0, phase: "done", n: 0 };
+
 function reducer(s: State, a: Action): State {
   // Manual navigation shows the finished artwork straight away.
-  if (a.type === "go") return { idx: a.idx, t: timing(a.idx).genEnd };
-  const t = s.t + a.dt;
-  return t >= timing(s.idx).total
-    ? { idx: (s.idx + 1) % samples.length, t: 0 }
-    : { idx: s.idx, t };
+  if (a.type === "go") return { idx: a.idx, phase: "done", n: 0 };
+  if (s.phase === "typing") {
+    const { length } = samples[s.idx].prompt;
+    return s.n < length
+      ? { ...s, n: Math.min(length, s.n + CHARS) }
+      : { ...s, phase: "generating", n: 1 };
+  }
+  if (s.phase === "generating")
+    return s.n < STEPS ? { ...s, n: s.n + 1 } : { ...s, phase: "done", n: 0 };
+  return { idx: (s.idx + 1) % samples.length, phase: "typing", n: 0 };
+}
+
+// How long each state stays on screen.
+function duration({ idx, phase, n }: State) {
+  if (phase === "done") return HOLD_MS;
+  if (phase === "generating") return GEN_MS / STEPS;
+  return n < samples[idx].prompt.length ? TYPE_MS : 350;
 }
 
 function subscribeMotion(cb: () => void) {
@@ -76,11 +96,8 @@ function useReducedMotion() {
   );
 }
 
-const ease = (x: number) => 1 - Math.pow(1 - x, 3);
-const clamp = (x: number) => Math.min(1, Math.max(0, x));
-
 export function Studio() {
-  const [{ idx, t }, dispatch] = useReducer(reducer, { idx: 0, t: 0 });
+  const [state, dispatch] = useReducer(reducer, start);
   const [paused, setPaused] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -98,36 +115,29 @@ export function Studio() {
   const running = !reduced && !paused && !focused && visible;
   useEffect(() => {
     if (!running) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      dispatch({ type: "tick", dt: Math.min(now - last, 100) });
-      last = now;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [running]);
+    const id = setTimeout(() => dispatch({ type: "next" }), duration(state));
+    return () => clearTimeout(id);
+  }, [running, state]);
 
-  const s = samples[idx];
-  const { typeEnd, genEnd } = timing(idx);
+  const { idx } = state;
   // With reduced motion, always show the finished frame.
-  const time = reduced ? genEnd : t;
-  const typed = Math.min(s.prompt.length, Math.floor(time / TYPE_MS));
-  const raw = clamp((time - typeEnd) / GEN_MS);
-  const p = ease(raw);
-  const done = time >= genEnd;
-  const step = Math.max(1, Math.ceil(raw * STEPS));
+  const phase = reduced ? "done" : state.phase;
+  const s = samples[idx];
+  const done = phase === "done";
+  const typed = phase === "typing" ? state.n : s.prompt.length;
   const status =
-    time < typeEnd
+    phase === "typing"
       ? "Writing prompt"
       : done
         ? "Done · ready to save"
-        : `Generating · step ${step} / ${STEPS}`;
+        : `Generating · step ${String(state.n).padStart(2, "0")} / ${STEPS}`;
 
   return (
     <figure
       className="studio"
+      data-phase={phase}
+      data-running={running}
+      style={{ "--gen": `${GEN_MS}ms` } as CSSProperties}
       ref={ref}
       onFocus={() => setFocused(true)}
       onBlur={(e) => {
@@ -140,27 +150,25 @@ export function Studio() {
         </span>
         <small>Concept preview</small>
       </div>
-      <div className="art">
-        <Image
-          key={s.img}
-          src={"/art/" + s.img + ".webp"}
-          alt={s.alt}
-          fill
-          sizes="(max-width: 800px) 95vw, 48vw"
-          priority={idx === 0}
-          unoptimized
-          style={{
-            filter: done
-              ? undefined
-              : `blur(${(1 - p) * 26}px) saturate(${0.35 + 0.65 * p}) brightness(${0.7 + 0.3 * p})`,
-            transform: done ? undefined : `scale(${1.08 - 0.08 * p})`,
-          }}
-        />
-        <div
-          className="noise"
-          aria-hidden="true"
-          style={{ opacity: done ? 0 : 0.55 * (1 - p) }}
-        />
+      <div
+        className="art"
+        style={{ backgroundImage: `url(${artThumb(s.img)})` }}
+      >
+        <picture key={s.img}>
+          <source
+            type="image/avif"
+            srcSet={artSrcSet(s.img, s.widths)}
+            sizes={artSizes}
+          />
+          <img
+            src={artFallback(s.img)}
+            alt={s.alt}
+            width={750}
+            height={500}
+            fetchPriority="high"
+          />
+        </picture>
+        {!done && <div className="noise" aria-hidden="true" />}
         <div className="gpu-chip" aria-hidden="true">
           <i className={done ? "" : "live"} />
           <Cpu size={12} /> Local GPU · no upload
@@ -171,7 +179,7 @@ export function Studio() {
         </div>
       </div>
       <div className="meter" aria-hidden="true">
-        <span style={{ transform: `scaleX(${done ? 1 : raw})` }} />
+        <span />
       </div>
       <div className="prompt">
         <span>
@@ -182,7 +190,12 @@ export function Studio() {
           <span className="sr-only">{s.prompt}</span>
           <span aria-hidden="true">
             {s.prompt.slice(0, typed)}
-            {typed < s.prompt.length && <b className="caret" />}
+            {typed < s.prompt.length && (
+              <>
+                <b className="caret" />
+                <span className="untyped">{s.prompt.slice(typed)}</span>
+              </>
+            )}
           </span>
         </p>
       </div>
@@ -196,13 +209,8 @@ export function Studio() {
               aria-label={"View " + v.title}
               aria-pressed={i === idx}
             >
-              <Image
-                width={39}
-                height={30}
-                src={"/art/" + v.img + ".webp"}
-                alt=""
-                unoptimized
-              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img width={37} height={26} src={artThumb(v.img)} alt="" />
             </button>
           ))}
         </div>

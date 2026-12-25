@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Header, Footer } from "@/components/Shell";
+import { inter, mono, poppins } from "@/lib/fonts";
 import { product } from "@/lib/product";
 import "./globals.css";
 export const metadata: Metadata = {
@@ -8,7 +9,10 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${poppins.variable} ${inter.variable} ${mono.variable}`}
+    >
       <body>
         <a className="skip" href="#content">
           Skip to content

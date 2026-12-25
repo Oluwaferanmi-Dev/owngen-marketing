@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Check, Plus } from "lucide-react";
 import { checkout, faqs, nav, policies, product } from "@/lib/product";
 import { MobileMenu } from "./Menu";
-export function Logo() {
+export function Logo({ eager = false }: { eager?: boolean }) {
   return (
     <Link href="/" className="logo">
       <Image
@@ -11,6 +11,7 @@ export function Logo() {
         width={150}
         height={38}
         alt="OwnGen home"
+        loading={eager ? "eager" : "lazy"}
         unoptimized
       />
     </Link>
@@ -20,7 +21,7 @@ export function Header() {
   return (
     <header>
       <div className="wrap header-inner">
-        <Logo />
+        <Logo eager />
         <nav className="desktop-nav" aria-label="Primary">
           {nav.map(([t, p]) => (
             <Link key={p} href={p}>

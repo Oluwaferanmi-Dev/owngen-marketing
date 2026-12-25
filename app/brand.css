@@ -13,9 +13,9 @@
   --og-coral: #ff6b6b;
   --og-amber: #ffb547;
 
-  --og-font-display: "Poppins", system-ui, sans-serif;
-  --og-font-body: "Inter", system-ui, sans-serif;
-  --og-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --og-font-display: var(--font-poppins), "Poppins Arial", "Poppins Roboto", system-ui, sans-serif;
+  --og-font-body: var(--font-inter), "Inter Arial", "Inter Roboto", system-ui, sans-serif;
+  --og-font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --og-radius-small: 8px;
   --og-radius-medium: 12px;

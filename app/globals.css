@@ -1,33 +1,79 @@
 @import "tailwindcss";
 @import "./brand.css";
+/* Fallbacks resized to match Inter and Poppins (loaded in lib/fonts.ts), so the
+   page does not move when the real fonts arrive. Arial covers Windows, Mac and
+   iPhone; Roboto covers Android. */
 @font-face {
-  font-family: Inter;
-  src: url("/fonts/Inter-Regular.woff2");
+  font-family: "Inter Arial";
   font-weight: 400;
-  font-display: swap;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 106.6%;
+  ascent-override: 90.88%;
+  descent-override: 22.63%;
+  line-gap-override: 0%;
 }
 @font-face {
-  font-family: Inter;
-  src: url("/fonts/Inter-SemiBold.woff2");
+  font-family: "Inter Arial";
   font-weight: 600;
-  font-display: swap;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 101.29%;
+  ascent-override: 95.64%;
+  descent-override: 23.81%;
+  line-gap-override: 0%;
 }
 @font-face {
-  font-family: Poppins;
-  src: url("/fonts/Poppins-SemiBold.woff2");
+  font-family: "Inter Roboto";
+  font-weight: 400;
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 107.6%;
+  ascent-override: 90.03%;
+  descent-override: 22.42%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Roboto";
   font-weight: 600;
-  font-display: swap;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 107.92%;
+  ascent-override: 89.77%;
+  descent-override: 22.35%;
+  line-gap-override: 0%;
 }
 @font-face {
-  font-family: Poppins;
-  src: url("/fonts/Poppins-Medium.woff2");
+  font-family: "Poppins Arial";
   font-weight: 500;
-  font-display: swap;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 112.78%;
+  ascent-override: 93.1%;
+  descent-override: 31.03%;
+  line-gap-override: 8.87%;
 }
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/JetBrainsMono-Regular.woff2");
-  font-display: swap;
+  font-family: "Poppins Arial";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 105.9%;
+  ascent-override: 99.15%;
+  descent-override: 33.05%;
+  line-gap-override: 9.44%;
+}
+@font-face {
+  font-family: "Poppins Roboto";
+  font-weight: 500;
+  src: local("Roboto Medium"), local("Roboto-Medium");
+  size-adjust: 112.87%;
+  ascent-override: 93.03%;
+  descent-override: 31.01%;
+  line-gap-override: 8.86%;
+}
+@font-face {
+  font-family: "Poppins Roboto";
+  font-weight: 600;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 112.83%;
+  ascent-override: 93.06%;
+  descent-override: 31.02%;
+  line-gap-override: 8.86%;
 }
 :root {
   color-scheme: dark;
@@ -314,9 +360,13 @@ figcaption {
 .art {
   position: relative;
   aspect-ratio: 1.91;
-  background: #163338;
+  background: #163338 center / cover;
 }
 .art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 .art:after {
@@ -951,12 +1001,46 @@ footer {
 .art {
   overflow: hidden;
 }
-.art img {
-  will-change: filter, transform;
+/* The reveal runs as CSS animations, so the page does not re-render per frame. */
+.studio[data-phase="typing"] .meter span {
+  transform: scaleX(0);
+}
+.studio[data-phase="typing"] .art img {
+  filter: blur(26px) saturate(0.35) brightness(0.7);
+  transform: scale(1.08);
+}
+.studio[data-phase="generating"] .art img {
+  animation: develop var(--gen) cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+.studio[data-phase="generating"] .noise {
+  animation: clear var(--gen) cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+.studio[data-phase="generating"] .meter span {
+  animation: fill var(--gen) linear both;
+}
+.studio[data-running="false"] :is(img, .noise, .meter span, .live, .caret) {
+  animation-play-state: paused;
+}
+@keyframes develop {
+  from {
+    filter: blur(26px) saturate(0.35) brightness(0.7);
+    transform: scale(1.08);
+  }
+}
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
 }
 .noise {
   position: absolute;
   inset: 0;
+  opacity: 0.55;
   pointer-events: none;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
@@ -1017,12 +1101,14 @@ footer {
 .prompt p {
   min-height: 3.2em;
 }
+.untyped {
+  visibility: hidden;
+}
 .caret {
-  display: inline-block;
+  position: absolute;
   width: 7px;
   height: 1.1em;
-  margin-left: 2px;
-  vertical-align: text-bottom;
+  margin: 0.2em 0 0 2px;
   background: var(--og-mint);
   animation: pulse 0.9s steps(1) infinite;
 }
