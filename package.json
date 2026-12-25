@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "npm run lint && next build --webpack",
+    "build:pages": "npm run lint && STATIC_EXPORT=1 next build --webpack && cp cloudflare/_redirects cloudflare/_headers out/",
     "start": "next start",
     "lint": "eslint app components lib",
     "typecheck": "next typegen && tsc --noEmit",

@@ -1,3 +1,8 @@
+// npm run build:pages makes a folder of plain files for Cloudflare Pages. There,
+// redirects and headers come from cloudflare/_redirects and cloudflare/_headers,
+// so keep those in step with the lists below.
+const pages = process.env.STATIC_EXPORT === "1";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -52,4 +57,9 @@ const nextConfig = {
     ];
   },
 };
+if (pages) {
+  nextConfig.output = "export";
+  delete nextConfig.headers;
+  delete nextConfig.redirects;
+}
 export default nextConfig;

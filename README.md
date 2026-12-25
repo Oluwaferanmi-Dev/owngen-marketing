@@ -27,4 +27,6 @@ Home, Features, How it works, System requirements, Pricing, Download, FAQ and Su
 
 ## Deploy
 
-Import the repository into Vercel as a Next.js project with the default settings. Pushes to `main` go live; other branches get a preview. Add `owngen.app` as the primary domain and redirect `www` to it.
+owngen.app runs on Cloudflare Pages (project `owngen`, in the publisher's account). Run `npm run build:pages` and upload the `out` folder, or its contents as a zip, as a new production deployment. Every earlier deployment stays listed there, so rolling back is one click. Redirects and headers for that site are in `cloudflare/`; keep them in step with `next.config.mjs`.
+
+Pushes to `main` also update the Vercel copy, which is hidden from Google.
