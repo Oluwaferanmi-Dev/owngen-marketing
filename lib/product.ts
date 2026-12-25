@@ -13,7 +13,7 @@ export const product = {
   mark: "/brand/owngen-mark-small-on-dark.svg",
   socialImage: "/brand/og-image-1200x630.png",
   featuresStatus: "Planned for V1",
-  site: process.env.NEXT_PUBLIC_SITE_URL || "https://owngen.io",
+  site: process.env.NEXT_PUBLIC_SITE_URL || "https://owngen.app",
 };
 function approvedCheckout() {
   if (

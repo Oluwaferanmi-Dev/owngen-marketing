@@ -19,7 +19,7 @@ import { CompatCheck } from "@/components/CompatCheck";
 import { checkout, product } from "@/lib/product";
 import { pageMeta } from "@/lib/meta";
 export const metadata = pageMeta(
-  "AI images, made on your own PC",
+  "OwnGen: AI images, made on your own Windows PC",
   "Meet OwnGen, a local still-image generator planned for Windows PCs with supported NVIDIA graphics.",
   "/",
 );
@@ -31,9 +31,30 @@ export default function Home() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: product.name,
-            url: product.site,
+            "@graph": [
+              {
+                "@type": "WebSite",
+                name: product.name,
+                url: product.site,
+              },
+              {
+                "@type": "SoftwareApplication",
+                name: product.name,
+                url: product.site,
+                applicationCategory: "MultimediaApplication",
+                operatingSystem: "Windows 10, Windows 11",
+                image: new URL(product.socialImage, product.site).href,
+                // Only advertise a price once the site can actually sell.
+                ...(checkout && {
+                  offers: {
+                    "@type": "Offer",
+                    price: product.price.replace(/[^0-9.]/g, ""),
+                    priceCurrency: "USD",
+                    url: checkout,
+                  },
+                }),
+              },
+            ],
           }).replace(/</g, "\\u003c"),
         }}
       />

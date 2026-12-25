@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { checkout, product } from "./product";
+import { indexable } from "./indexing";
+import { product } from "./product";
 export function pageMeta(
   title: string,
   description: string,
@@ -9,7 +10,7 @@ export function pageMeta(
     title,
     description,
     alternates: { canonical: path },
-    robots: { index: Boolean(checkout), follow: Boolean(checkout) },
+    robots: { index: indexable, follow: indexable },
     openGraph: {
       title,
       description,
