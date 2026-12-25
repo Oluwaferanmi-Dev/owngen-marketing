@@ -9,6 +9,13 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Keep previews and the vercel.app address out of Google, so they never
+        // compete with the real domain.
+        source: "/:path*",
+        has: [{ type: "host", value: ".*\\.vercel\\.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         // Versioned folder: see scripts/optimize-art.mjs.
         source: "/art/:path*",
         headers: [

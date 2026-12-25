@@ -24,7 +24,7 @@ export default function SupportPage() {
         <h2>Contact support</h2>
         <p>Email us with a short description of the issue and any relevant order or support reference.</p>
         <p><a className="mail" href={"mailto:" + product.support + "?subject=OwnGen%20Support"}>{product.support}</a></p>
-        <p>Publisher: OwnGen Limited, 12 Garki Road, Abuja, Nigeria.</p>
+        <p>Publisher: OwnGen Limited.</p>
         <p>For refund requests, please use Gumroad first. See our <Link href="/legal/refunds">Refund Policy</Link>.</p>
         <p>For privacy requests, see our <Link href="/legal/privacy">Privacy Notice</Link>.</p>
       </div>

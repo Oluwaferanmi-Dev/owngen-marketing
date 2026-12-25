@@ -19,8 +19,8 @@ import { CompatCheck } from "@/components/CompatCheck";
 import { checkout, product } from "@/lib/product";
 import { pageMeta } from "@/lib/meta";
 export const metadata = pageMeta(
-  "OwnGen: AI images, made on your own Windows PC",
-  "Meet OwnGen, a local still-image generator planned for Windows PCs with supported NVIDIA graphics.",
+  "OwnGen: AI images and videos, made on your own PC",
+  "AI image and video generator that runs on your own Windows PC. Pay once. No subscription. No cloud. For Windows 10 and 11 with an NVIDIA GPU.",
   "/",
 );
 export default function Home() {
@@ -44,15 +44,13 @@ export default function Home() {
                 applicationCategory: "MultimediaApplication",
                 operatingSystem: "Windows 10, Windows 11",
                 image: new URL(product.socialImage, product.site).href,
-                // Only advertise a price once the site can actually sell.
-                ...(checkout && {
-                  offers: {
-                    "@type": "Offer",
-                    price: product.price.replace(/[^0-9.]/g, ""),
-                    priceCurrency: "USD",
-                    url: checkout,
-                  },
-                }),
+                offers: {
+                  "@type": "Offer",
+                  price: product.price.replace(/[^0-9.]/g, ""),
+                  priceCurrency: "USD",
+                  availability: "https://schema.org/InStock",
+                  url: checkout,
+                },
               },
             ],
           }).replace(/</g, "\\u003c"),
@@ -62,26 +60,20 @@ export default function Home() {
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <span className="eyebrow">
-              <i /> Local AI image studio
+              <i /> Local AI studio for Windows
             </span>
             <h1>
-              AI images,
-              <br />
-              made on{" "}
-              <em>
-                your
-                <br className="wide-break" /> own PC.
-              </em>
+              AI images and videos, made on <em>your own PC.</em>
             </h1>
             <p>
-              Turn a prompt into a picture, or on a stronger PC a short video clip, with your own NVIDIA GPU. OwnGen
-              is designed for Windows, with your ideas and artwork kept on your
-              machine.
+              Type what you want to see. OwnGen turns it into a picture or a
+              short video on your own NVIDIA graphics card. Pay once, and your
+              prompts never leave your PC.
             </p>
             <div className="actions">
-              <Button href="/features">Explore features</Button>
-              <Link href="/how-it-works" className="text-link">
-                How it works <ArrowRight size={15} />
+              <Button href={checkout}>Buy for {product.price}</Button>
+              <Link href="/system-requirements" className="text-link">
+                Check your PC <ArrowRight size={15} />
               </Link>
             </div>
             <div className="hero-meta">
@@ -92,7 +84,7 @@ export default function Home() {
                 <b />
               </span>{" "}
               Windows 10 / 11 <span className="meta-divider">/</span>{" "}
-              {checkout ? "Available" : "Coming soon"}
+              One-time payment
             </div>
           </div>
           <Studio />
@@ -121,7 +113,7 @@ export default function Home() {
             <h2>Your desktop studio.</h2>
           </div>
           <Link className="text-link" href="/features">
-            All planned features <ArrowRight size={15} />
+            All features <ArrowRight size={15} />
           </Link>
         </div>
         <div className="card-grid">
@@ -134,7 +126,7 @@ export default function Home() {
             [
               SlidersHorizontal,
               "Find your style",
-              "Choose a look for your image from optional style presets.",
+              "Photo, cinematic, illustration, watercolor, anime, 3D render and more.",
             ],
             [
               FolderDown,
@@ -159,9 +151,9 @@ export default function Home() {
             <span className="eyebrow">How it works</span>
             <h2>From prompt to picture.</h2>
             <p>
-              Activate online and download a model once. After setup, OwnGen is
-              designed to create offline, with occasional license checks when
-              you reconnect.
+              Activate online and download an AI model once. After that, OwnGen
+              works offline, with a license check about once a week when you
+              are connected.
             </p>
             <Link className="text-link" href="/how-it-works">
               See the setup guide <ArrowRight size={15} />
@@ -210,9 +202,9 @@ export default function Home() {
             <span className="eyebrow">Compatibility</span>
             <h2>Will it run on your PC?</h2>
             <p>
-              V1 targets 64-bit Windows 10 and 11 with a supported NVIDIA GPU.
-              The {product.system.vram} VRAM target is under test. Confirmed
-              cards and drivers will be listed before sales open.
+              OwnGen runs on 64-bit Windows 10 and 11 with an NVIDIA card from
+              the GTX 900 series or newer. We recommend {product.system.vramBest}{" "}
+              of graphics memory or more and {product.system.ram} of RAM.
             </p>
             <Link className="text-link" href="/system-requirements">
               Full system requirements <ArrowRight size={15} />

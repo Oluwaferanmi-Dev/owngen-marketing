@@ -53,7 +53,7 @@ export function Compare() {
             <tr>
               <td />
               <th scope="col" className="us">
-                OwnGen <small>planned V1</small>
+                OwnGen <small>on your PC</small>
               </th>
               <th scope="col">Typical cloud generator</th>
             </tr>
@@ -90,8 +90,8 @@ export function Compare() {
           onChange={(e) => setMonthly(Number(e.target.value))}
         />
         <p aria-live="polite">
-          That’s <b>${monthly * 12}</b> a year. At the planned {product.price}{" "}
-          one-time price, OwnGen would pay for itself in{" "}
+          That’s <b>${monthly * 12}</b> a year. At a one-time{" "}
+          {product.price}, OwnGen would pay for itself in{" "}
           <b>
             {months} month{months === 1 ? "" : "s"}
           </b>

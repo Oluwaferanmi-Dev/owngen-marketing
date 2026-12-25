@@ -29,10 +29,9 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <Link className="header-cta" href={checkout || "/pricing"}>
-          {checkout ? "Buy OwnGen — " + product.price : "Get OwnGen"}
-          {checkout ? <ArrowUpRight size={16} /> : <ArrowRight size={16} />}
-        </Link>
+        <a className="header-cta" href={checkout}>
+          Buy OwnGen <ArrowUpRight size={16} />
+        </a>
         <MobileMenu />
       </div>
     </header>
@@ -44,7 +43,7 @@ export function Footer() {
       <div className="wrap foot-grid">
         <div>
           <Logo />
-          <p>AI images, made on your own PC.</p>
+          <p>AI images and videos, made on your own PC.</p>
         </div>
         {[
           ["Product", nav],
@@ -74,6 +73,11 @@ export function Footer() {
           </div>
         ))}
       </div>
+      <p className="wrap foot-note">
+        Published by OwnGen Limited, for people aged 18 and over. Windows is a
+        trademark of Microsoft. NVIDIA is a trademark of NVIDIA Corporation.
+        OwnGen is not affiliated with either.
+      </p>
     </footer>
   );
 }
@@ -86,8 +90,14 @@ export function Button({
   children: React.ReactNode;
   secondary?: boolean;
 }) {
-  return (
-    <Link className={secondary ? "btn secondary" : "btn primary"} href={href}>
+  const className = secondary ? "btn secondary" : "btn primary";
+  return href.startsWith("https://") ? (
+    <a className={className} href={href}>
+      {children}
+      <ArrowUpRight size={16} />
+    </a>
+  ) : (
+    <Link className={className} href={href}>
       {children}
       <ArrowRight size={16} />
     </Link>
@@ -98,19 +108,19 @@ export function PricePanel() {
     <div className="price-panel">
       <div>
         <span className="eyebrow">
-          <i /> {checkout ? "OwnGen V1" : "Prelaunch pricing"}
+          <i /> OwnGen for Windows
         </span>
         <h2>One PC. One purchase.</h2>
         <p>
-          The planned V1 license covers one active Windows PC. Generate locally
-          without per-image credits.
+          Make images and videos on your own PC. No subscription, no credits
+          and no cloud.
         </p>
         <ul className="included">
           <li>
             <Check size={15} aria-hidden="true" /> Windows installer
           </li>
           <li>
-            <Check size={15} aria-hidden="true" /> License key for one PC
+            <Check size={15} aria-hidden="true" /> License key for one PC, movable
           </li>
           <li>
             <Check size={15} aria-hidden="true" /> No subscription or credits
@@ -125,10 +135,10 @@ export function PricePanel() {
           <b>{product.price}</b>
           <small> USD · one-time</small>
         </div>
-        <Button href={checkout || "/system-requirements"}>
-          {checkout ? "Buy OwnGen — " + product.price : "Check requirements"}
-        </Button>
-        {!checkout && <small>Not yet on sale</small>}
+        <Button href={checkout}>Buy on Gumroad</Button>
+        <small>
+          See the <Link href="/legal/refunds">refund policy</Link>
+        </small>
       </div>
     </div>
   );

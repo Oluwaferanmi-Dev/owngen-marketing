@@ -5,86 +5,89 @@ import { checkout, product, stages } from "@/lib/product";
 import { pageMeta } from "@/lib/meta";
 import { CompatCheck } from "@/components/CompatCheck";
 import {
-  BadgeCheck,
+  Clapperboard,
   Gauge,
   HardDriveDownload,
-  KeyRound,
+  ImagePlus,
+  Maximize2,
   Palette,
+  ShieldCheck,
   WifiOff,
   type LucideIcon,
 } from "lucide-react";
-const features: [LucideIcon, string, string][] = [
+const features: [LucideIcon, string, string, string?][] = [
   [
-    BadgeCheck,
-    "A guided first run",
-    "The Windows installer is planned to include the runtime and check your GPU, memory and disk space. First run will include age confirmation and terms acknowledgement.",
+    Palette,
+    "Prompts and styles",
+    "Describe a picture in your own words and pick a look: photo, cinematic, illustration, watercolor, anime, 3D render and more. Choose square, portrait or wide.",
+  ],
+  [
+    ImagePlus,
+    "Start from your own picture",
+    "Use a picture you already have as the reference, then change it with a prompt.",
+  ],
+  [
+    Maximize2,
+    "Enlarge it four times",
+    "Upscale a finished picture to four times its width and height, on your own PC.",
+  ],
+  [
+    Clapperboard,
+    "Make short videos",
+    "Create a clip from a prompt, or bring a picture to life. An optional download that works best with 6 GB of graphics memory or more; picture to video needs 24 GB of RAM.",
+    "Beta",
   ],
   [
     HardDriveDownload,
-    "Models for your hardware",
-    "Download an approved model inside the app. Two performance tiers are planned. Final model choices and hardware pairings depend on testing and licensing.",
-  ],
-  [
-    Palette,
-    "Prompts and style presets",
-    "Describe a picture in your own words, choose optional style presets, start from a picture of your own, or upscale a finished picture 4×. On a stronger PC you can also make short video clips (optional download, video has had less testing). A content filter checks each picture on your PC before it is saved.",
+    "Models that fit your card",
+    "OwnGen checks your PC, then offers AI models that suit it. You download them inside the app.",
   ],
   [
     Gauge,
-    "Watch, review and save",
-    "Follow generation progress, preview the result, save it locally and browse recent generations.",
+    "Watch, save and revisit",
+    "Follow the progress, keep what you like in your Pictures folder and find recent results in History.",
   ],
   [
-    KeyRound,
-    "One-device activation",
-    "Activate one compatible PC with your Gumroad key. To move to a new PC, choose Deactivate this PC in OwnGen settings and activate the new one; if the old PC is gone, support can free the key.",
+    ShieldCheck,
+    "Private, with a safety filter",
+    "Your prompts and pictures stay on your PC. Every picture is checked for adult content there too, and flagged ones are not shown or saved.",
   ],
   [
     WifiOff,
-    "Offline after setup",
-    "After activation and the initial model download, generation is designed to work offline, with occasional license checks when you reconnect.",
+    "Works offline",
+    "Once you have activated it and downloaded a model, OwnGen runs without the internet. One key covers one PC, and you can move it later.",
   ],
 ];
 const pages: Record<string, [string, string, string]> = {
   features: [
     "Features",
     "A closer look at the studio.",
-    "Explore the tools planned for the first version of OwnGen, from checking your hardware to saving your first image.",
+    "Everything OwnGen does on your own Windows PC: pictures, styles, upscaling, short videos and more.",
   ],
   "how-it-works": [
     "Setup guide",
     "From purchase to first image.",
-    "Follow the planned setup for a supported Windows PC. Have an internet connection ready for activation and your first model download.",
+    "Six steps to set up OwnGen on your Windows PC. You need the internet for the first setup. After that, it works offline.",
   ],
   "system-requirements": [
     "System requirements",
     "Will it run on your PC?",
-    "Use these targets to check your setup. We’ll publish the tested GPU and driver combinations before purchases open.",
+    "See what OwnGen needs: Windows 10 or 11, an NVIDIA graphics card, memory, free space and driver version.",
   ],
   pricing: [
     "Pricing",
     "Pay once. Create locally.",
-    "One purchase covers the V1 desktop software on one active, compatible Windows PC.",
+    "OwnGen costs $29.99 once, for one Windows PC. No subscription, no image credits and no monthly fee.",
   ],
   download: [
     "Download guide",
     "Find your installer and key.",
-    "When OwnGen goes on sale, Gumroad will deliver both through your purchase. Keep your receipt for future access.",
+    "Gumroad delivers the OwnGen installer and your license key with your receipt. Keep the receipt so you can get them again.",
   ],
   faq: [
     "FAQ",
     "Your questions, answered.",
-    "Find answers about hardware, licensing, offline creation and the planned release.",
-  ],
-  support: [
-    "Support",
-    "How can we help?",
-    "For a purchase question, a device transfer or a concern about OwnGen, contact the publisher directly.",
-  ],
-  "report-intimate-image": [
-    "Reporting",
-    "Report an intimate image.",
-    "You can contact the publisher privately about an intimate image made or shared without consent.",
+    "Answers about graphics cards, video, privacy, working offline, moving your license and refunds.",
   ],
 };
 export function generateStaticParams() {
@@ -118,27 +121,22 @@ function Rows({
     </div>
   );
 }
-function SupportLink() {
-  return (
-    <a className="mail" href={"mailto:" + product.support}>
-      {product.support}
-    </a>
-  );
-}
 function Requirements() {
   const sys = product.system;
   return (
     <>
       <h2>Quick check</h2>
       <CompatCheck />
-      <h2>Minimum targets</h2>
+      <h2>What OwnGen needs</h2>
       <dl className="specs">
         {[
           ["Operating system", sys.os],
           ["Graphics", sys.gpu],
-          ["Dedicated VRAM", sys.vram + " · target"],
-          ["System memory", sys.ram + " · provisional"],
-          ["Free disk space", sys.disk + " · provisional"],
+          ["NVIDIA driver", sys.driver],
+          ["Graphics memory", sys.vramBest + " or more · " + sys.vram + " can run it"],
+          ["RAM", sys.ram + " or more · 24 GB for picture to video"],
+          ["Free disk space", "About " + sys.disk],
+          ["Internet", "For setup and downloads"],
         ].map(([t, v]) => (
           <div key={t}>
             <dt>{t}</dt>
@@ -146,9 +144,12 @@ function Requirements() {
           </div>
         ))}
       </dl>
-      <h2>Confirmed tested hardware</h2>
+      <h2>Cards we have tested</h2>
       <p>
-        Tested so far: a GeForce RTX 3050 Laptop (4 GB; an earlier version, pictures only) and a GeForce RTX 4060 Laptop (8 GB; version 0.7.0). Other NVIDIA cards from the GTX 900 series up pass the app’s checks but have not been tested. Support depends on the exact card, driver, model and available memory. Video works from a 4 GB card with 16 GB of RAM, with a warning, and works best with 6 GB or more; Picture to video (beta) works best with 8 GB and needs 24 GB of RAM.
+        Two so far, both in laptops: a GeForce RTX 3050 with 4 GB, for pictures
+        only, and a GeForce RTX 4060 with 8 GB. Other NVIDIA cards from the GTX
+        900 series up pass the app’s own check but have not been tested yet.
+        Video is in beta and has been tested far less than pictures.
       </p>
       <h2>Find your PC’s specifications</h2>
       <Rows
@@ -177,16 +178,19 @@ function Body({ slug }: { slug: string }) {
       return (
         <>
           <div className="feature-grid">
-            {features.map(([Icon, t, body]) => (
+            {features.map(([Icon, t, body, tag]) => (
               <article className="value-card" key={t}>
                 <Icon aria-hidden="true" />
-                <span className="pill">{product.featuresStatus}</span>
+                {tag && <span className="pill">{tag}</span>}
                 <h2>{t}</h2>
                 <p>{body}</p>
               </article>
             ))}
           </div>
-          <Button href="/system-requirements">Check your PC</Button>
+          <div className="related">
+            <Button href={checkout}>Buy for {product.price}</Button>
+            <Link href="/system-requirements">Check your PC →</Link>
+          </div>
         </>
       );
     case "how-it-works":
@@ -194,10 +198,13 @@ function Body({ slug }: { slug: string }) {
         <>
           <Rows numbered items={stages} />
           <div className="note">
-            The app may occasionally recheck your key when connected. Your
-            prompts and images are processed on your PC.
+            When you are online, OwnGen rechecks your key about once a week.
+            Your prompts and pictures stay on your PC.
           </div>
-          <Button href="/system-requirements">Check your PC</Button>
+          <div className="related">
+            <Button href={checkout}>Buy for {product.price}</Button>
+            <Link href="/system-requirements">Check your PC →</Link>
+          </div>
         </>
       );
     case "system-requirements":
@@ -208,14 +215,13 @@ function Body({ slug }: { slug: string }) {
           <PricePanel />
           <h2>What the purchase covers</h2>
           <p>
-            The V1 installer, a Gumroad-issued key for one active PC and local
-            still-image generation. Internet access is required to activate and
-            download an approved model.
+            OwnGen version 1 for Windows, with images and videos from one
+            window, and a license key for one PC that you can move later. You
+            need the internet to activate it and download an AI model.
           </p>
           <p>
-            Future major versions and ongoing support are outside the purchase
-            promise. Final update and refund terms will be published before
-            sales open.
+            Future major versions are not promised as part of this purchase. You
+            pay and download on Gumroad.
           </p>
           <div className="related">
             <Link href="/download">How delivery works →</Link>
@@ -226,12 +232,6 @@ function Body({ slug }: { slug: string }) {
     case "download":
       return (
         <>
-          {!checkout && (
-            <div className="note">
-              OwnGen is in prelaunch. This guide describes delivery once
-              purchases open.
-            </div>
-          )}
           <Rows
             numbered
             items={[
@@ -264,60 +264,6 @@ function Body({ slug }: { slug: string }) {
           <Button href="/support" secondary>
             Contact support
           </Button>
-        </>
-      );
-    case "support":
-      return (
-        <>
-          <div className="note">
-            <h2>Email the publisher</h2>
-            <SupportLink />
-          </div>
-          <Rows
-            items={[
-              [
-                "Missing receipt or license key",
-                "Check your purchase inbox and spam folder, then open the purchased product in Gumroad. Include the receipt reference when you contact us.",
-              ],
-              [
-                "Setup or activation trouble",
-                "Include your Windows version, NVIDIA GPU model and the error message. Keep passwords, payment details and full license keys out of email.",
-              ],
-              [
-                "Move to another PC",
-                "On the old PC, choose Settings → Deactivate this PC, then activate the new PC with the same key. If the old PC is lost or broken, email the publisher with a purchase reference to free the key. Each key covers one active PC.",
-              ],
-            ]}
-          />
-          <div className="related">
-            <Link href="/legal/refunds">Refunds →</Link>
-            <Link href="/legal/complaints">Complaints →</Link>
-            <Link href="/report-intimate-image">
-              Intimate image reporting →
-            </Link>
-          </div>
-        </>
-      );
-    default:
-      return (
-        <>
-          <div className="note">
-            <span className="eyebrow">Policy pending approval</span>
-            <h2>Contact the publisher</h2>
-            <SupportLink />
-          </div>
-          <p>
-            Describe your concern in a few words. If available, include a page
-            link or reference that helps locate the issue. You can say how you
-            would like to be contacted.
-          </p>
-          <p>
-            Please leave explicit images, identity documents and other sensitive
-            attachments out of your email.
-          </p>
-          <Link className="text-link" href="/legal/complaints">
-            Complaints information →
-          </Link>
         </>
       );
   }

@@ -255,7 +255,7 @@ dl {
   margin: 0;
 }
 .hero h1 {
-  font-size: clamp(54px, 5.35vw, 80px);
+  font-size: clamp(50px, 4.9vw, 68px);
   letter-spacing: -0.065em;
   line-height: 1.035;
   margin: 22px 0;
@@ -660,6 +660,15 @@ footer {
 .foot-grid a:hover {
   color: var(--og-mint);
 }
+.foot-note {
+  padding-bottom: 32px;
+  font-size: 12px;
+  color: #93a3b8;
+}
+.price-action small a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .inner {
   padding-block: 56px 85px;
 }
@@ -774,7 +783,7 @@ footer {
     gap: 26px;
   }
   .hero h1 {
-    font-size: clamp(49px, 5.9vw, 65px);
+    font-size: clamp(42px, 5vw, 53px);
   }
   .trust span {
     font-size: 12px;

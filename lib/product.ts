@@ -1,42 +1,25 @@
+// Buy buttons across the site use this link.
+export const checkout =
+  process.env.NEXT_PUBLIC_GUMROAD_PRODUCT_URL ||
+  "https://beckybot.gumroad.com/l/dqhgid";
 export const product = {
   name: "OwnGen",
   price: "$29.99",
-  support: "beckytheaigirl@gmail.com",
+  support: "support@owngen.app",
   system: {
     os: "Windows 10 or 11 · 64-bit",
-    gpu: "Supported NVIDIA GPU",
+    gpu: "NVIDIA GTX 900 series or newer",
+    driver: "527.41 or newer",
     vram: "4 GB",
+    vramBest: "6 GB",
     ram: "16 GB",
     disk: "20 GB",
   },
   logo: "/brand/owngen-logo-horizontal-on-dark.svg",
   mark: "/brand/owngen-mark-small-on-dark.svg",
   socialImage: "/brand/og-image-1200x630.png",
-  featuresStatus: "Planned for V1",
   site: process.env.NEXT_PUBLIC_SITE_URL || "https://owngen.app",
 };
-function approvedCheckout() {
-  if (
-    process.env.OWNGEN_RELEASE_APPROVED !== "true" ||
-    !process.env.NEXT_PUBLIC_GUMROAD_PRODUCT_URL
-  )
-    return null;
-  try {
-    const url = new URL(process.env.NEXT_PUBLIC_GUMROAD_PRODUCT_URL);
-    return url.protocol === "https:" &&
-      !url.username &&
-      !url.password &&
-      !url.port &&
-      (url.hostname === "gumroad.com" ||
-        url.hostname.endsWith(".gumroad.com")) &&
-      /^\/l\/[^/]+\/?$/.test(url.pathname)
-      ? url.href
-      : null;
-  } catch {
-    return null;
-  }
-}
-export const checkout = approvedCheckout();
 export const nav = [
   ["Features", "/features"],
   ["How it works", "/how-it-works"],
@@ -67,71 +50,79 @@ export const policies = {
 };
 export const faqs = [
   [
-    "Does OwnGen need the internet?",
-    "The first activation and model download require an internet connection. After setup, image generation is designed to work offline. When connected, the app may occasionally recheck your license.",
+    "What does one payment cover?",
+    "OwnGen version 1 for Windows and a license key for one PC, for " +
+      product.price +
+      ". There is no monthly fee and you do not pay for each picture. Future major versions are not promised as part of this purchase.",
   ],
   [
     "Which PCs can run OwnGen?",
-    "64-bit Windows 10 or 11 with an NVIDIA graphics card (GTX 900 series or newer) and a current NVIDIA driver (version 527.41 or newer). OwnGen checks this on first run and tells you if your PC is not supported. So far it has been tested on two cards, a GeForce RTX 3050 Laptop (4 GB) and an RTX 4060 Laptop (8 GB); other cards pass the checks but have not been tested, and we will publish tested cards as testing continues.",
+    "A 64-bit Windows 10 or 11 PC with an NVIDIA graphics card (GTX 900 series or newer) and driver 527.41 or newer. We recommend a card with 6 GB of memory or more and 16 GB of RAM. OwnGen checks your PC the first time you open it.",
   ],
   [
-    "Do I pay for each image?",
-    "No. The planned V1 price is " +
-      product.price +
-      " once for one active PC. Image generation runs on your own hardware, without image credits or a subscription.",
+    "Does OwnGen need the internet?",
+    "Yes, to buy it, activate it and download the AI models inside the app. After that it works offline. When you are online, it rechecks your license about once a week. Being offline does not stop it working.",
   ],
   [
-    "Where do my prompts and images go?",
-    "The desktop app is designed to process prompts on your GPU and save images on your PC. Activation and license rechecks send a key or token and a pseudonymous device identifier to the licensing service.",
+    "Where do my prompts and pictures go?",
+    "They stay on your PC. OwnGen sends your license key, a scrambled code that stands for your PC and the app version, only to check your license. The app has no analytics or advertising.",
   ],
   [
-    "Is a 4 GB graphics card enough for pictures?",
-    "OwnGen’s checks accept " + product.system.vram + " of dedicated video memory for pictures, using smaller image sizes on cards with under 6 GB, and a tester has run picture generation on a 4 GB RTX 3050 Laptop. The exact card, driver and PC still matter, and your own PC may differ.",
+    "Is a 4 GB graphics card enough?",
+    "OwnGen can run on 4 GB, using smaller picture sizes, but we don’t advise buying it for a card that small. A card with 6 GB or more gives you better results.",
+  ],
+  [
+    "Which cards have you tested?",
+    "Two so far, both in laptops: an RTX 3050 with 4 GB, for pictures only, and an RTX 4060 with 8 GB. Other supported cards pass the app’s own check but have not been tested yet.",
   ],
   [
     "Can OwnGen make video?",
-    "Yes, as an optional download. Making a short clip from a prompt works from a 4 GB graphics card and 16 GB of RAM, but works best with 6 GB or more, and the clips are currently modest in quality. Picture to video, which animates a picture you choose, is a beta that works best with 8 GB of graphics memory and needs 24 GB of RAM; so do the higher quality and the with-sound options. On a smaller card OwnGen shows a warning and lets you try, but expect it to be slow, the results to be poor, or the attempt to fail. Video has had far less testing than pictures, and quality varies.",
+    "Yes. Video is an optional download and still in beta. We recommend a card with 6 GB or more and 16 GB of RAM. Short clips can run on a 4 GB card, but they may be slow, look poor or fail. Picture to video, higher quality and sound work best with 8 GB and need 24 GB of RAM. Video has been tested far less than pictures.",
+  ],
+  [
+    "How do I get the installer and my key?",
+    "Both come from Gumroad. Open the link in your receipt, or open OwnGen in your Gumroad Library. If the receipt is missing, check your spam folder, then contact support.",
   ],
   [
     "Can I move my license to another PC?",
-    "Each key covers one active PC. Contact support to request a verified device transfer before activating a replacement machine.",
+    "Yes. On the old PC, open Settings and choose Deactivate this PC, then enter the same key on the new one. If the old PC is lost or broken, support can free your key. There is a limit on how often a key can move in a month.",
   ],
   [
     "Does it run on Mac, Linux or mobile?",
-    "V1 is planned for Windows PCs only. Mac, Linux, mobile and AMD-only or Intel-only rendering are outside the planned release.",
+    "No. OwnGen runs on Windows PCs only, and it does not work with AMD-only or Intel-only graphics.",
   ],
   [
-    "How will I get the installer and key?",
-    "Once sales open, purchase through Gumroad. Open the product from your receipt, download page or Gumroad Library to retrieve your Windows installer and license key.",
+    "Is there anything I cannot make?",
+    "OwnGen is not made for adult content. A filter on your PC checks every finished picture, and does not show or save the ones it flags. It can be wrong both ways. Only use pictures you own or have permission to use.",
   ],
   [
-    "How do refunds and support work?",
-    "You can have a refund within 14 days of buying for any reason, and for up to 30 days if OwnGen will not run on a PC that meets the stated requirements and we cannot fix it. Use the refund option on your Gumroad receipt, or contact support with your receipt reference. See the Refund policy for details.",
+    "How do refunds work?",
+    "If OwnGen will not run properly on a PC that meets the requirements and we cannot fix it, you can have your money back for up to 30 days after buying. Use the refund option on your Gumroad receipt, or contact support. See the Refund policy for details.",
   ],
 ];
 export const stages = [
   [
-    "Purchase on Gumroad",
-    "Once sales open, purchase OwnGen V1 through the official Gumroad product page.",
+    "Buy it on Gumroad",
+    "Pay " + product.price + " once. Gumroad emails you a receipt.",
   ],
   [
     "Open your receipt",
-    "Use the download page in your receipt or your Gumroad Library to find the installer and license key.",
+    "It leads to the Windows installer and your license key. Both are also in your Gumroad Library.",
   ],
   [
-    "Install on your PC",
-    "Run the Windows installer on a supported NVIDIA PC. The planned setup checks your hardware and available space.",
+    "Install it",
+    "Run the installer. You do not need Python. OwnGen checks your card, memory and free space.",
   ],
   [
-    "Activate online",
-    "Enter your purchase key to activate one PC. The first activation requires internet access.",
+    "Enter your key",
+    "Do this once while you are online. One key runs one PC, and you can move it later.",
   ],
   [
-    "Download a model",
-    "Stay connected while you download an approved model for your hardware.",
+    "Download an AI model",
+    "Choose one that suits your card, inside the app. Stay online until it finishes.",
   ],
   [
-    "Create locally",
-    "Write a prompt, choose a style, optionally start from a picture of your own, and save the result on your PC. After setup, generation works offline.",
+    "Make a picture",
+    "Write a prompt, choose a style and press Generate. Watch the progress and save the result. From here on, OwnGen works offline.",
   ],
 ];

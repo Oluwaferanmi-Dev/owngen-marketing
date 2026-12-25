@@ -45,20 +45,20 @@ function verdict(a: Answers): Verdict | null {
   if (a.os === "other")
     return {
       tone: "bad",
-      title: "Not planned for V1",
-      body: "OwnGen V1 is planned for 64-bit Windows 10 and 11 only.",
+      title: "Not supported",
+      body: "OwnGen runs on 64-bit Windows 10 and 11 only.",
     };
   if (a.gpu === "amd" || a.gpu === "intel")
     return {
       tone: "bad",
-      title: "V1 needs an NVIDIA GPU",
-      body: "AMD-only and Intel-only graphics are outside the planned V1 release.",
+      title: "You need an NVIDIA card",
+      body: "OwnGen does not run on PCs that only have AMD or Intel graphics.",
     };
   if (a.vram === "lt4")
     return {
-      tone: "warn",
-      title: "Below the planned target",
-      body: `The V1 target is ${product.system.vram} of dedicated VRAM, so this card is unlikely to be supported.`,
+      tone: "bad",
+      title: "Not enough graphics memory",
+      body: `OwnGen needs a card with at least ${product.system.vram}, and we recommend ${product.system.vramBest} or more.`,
     };
   if (a.gpu === "unsure" || a.vram === "unsure")
     return {
@@ -70,13 +70,13 @@ function verdict(a: Answers): Verdict | null {
   return a.vram === "6"
     ? {
         tone: "good",
-        title: "Looks promising",
-        body: "Your setup is above the planned minimum targets.",
+        title: "Your PC looks ready",
+        body: "This meets what we recommend for pictures and short videos. Picture to video works best with 8 GB and needs 24 GB of RAM.",
       }
     : {
-        tone: "good",
-        title: "Meets the planned minimum",
-        body: `${product.system.vram} is the target under test, so performance will depend on the exact card and model.`,
+        tone: "warn",
+        title: "It can run, but we don’t advise it",
+        body: `OwnGen can make smaller pictures on ${product.system.vram}, but we recommend ${product.system.vramBest} or more. Video may be slow, look poor or fail.`,
       };
 }
 
@@ -123,15 +123,15 @@ export function CompatCheck() {
           <p>
             {v
               ? v.body
-              : "See how your PC compares with the planned V1 targets."}
+              : "See whether your PC can run OwnGen."}
           </p>
         </div>
       </div>
       <small className="compat-note">
-        A guide to planned targets, not a guarantee. You’ll also need{" "}
-        {product.system.ram} RAM and {product.system.disk} free space
-        (provisional). Tested cards and drivers will be listed before sales
-        open.
+        A guide, not a guarantee. You’ll also need {product.system.ram} of RAM,
+        about {product.system.disk} of free space and NVIDIA driver{" "}
+        {product.system.driver}. OwnGen checks your PC the first time you open
+        it.
       </small>
     </div>
   );

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { indexable } from "./indexing";
 import { product } from "./product";
 export function pageMeta(
   title: string,
@@ -10,7 +9,6 @@ export function pageMeta(
     title,
     description,
     alternates: { canonical: path },
-    robots: { index: indexable, follow: indexable },
     openGraph: {
       title,
       description,
@@ -22,7 +20,7 @@ export function pageMeta(
           url: product.socialImage,
           width: 1200,
           height: 630,
-          alt: "OwnGen — AI images, made on your own PC.",
+          alt: "OwnGen — AI images, made on your own PC. Pay once. No subscription. No cloud.",
         },
       ],
     },

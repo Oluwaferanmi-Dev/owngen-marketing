@@ -148,7 +148,7 @@ export function Studio() {
         <span>
           <Aperture size={16} /> OwnGen Studio
         </span>
-        <small>Concept preview</small>
+        <small>Illustration</small>
       </div>
       <div
         className="art"
